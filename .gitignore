@@ -1,0 +1,4 @@
+# .env berisi kata sandi dan kunci rahasia: JANGAN PERNAH di-commit. Yang di-commit hanya .env.example.
+.env
+coverage.out
+*.test
