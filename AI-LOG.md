@@ -17,3 +17,10 @@
 - **Permintaan**: Membuat layanan impor CSV parsial dan idempoten untuk pengguna, mitra, kelompok, dan anggota kelompok (`M3-01`) menggunakan `encoding/csv` sesuai Kamus Data Bersama §5 dan skenario `uji-galat/mahasiswa_42_baris_2_rusak.csv`.
 - **Bagian yang dipakai**: `internal/service/impor.go`, `internal/service/impor_test.go`
 - **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
+
+## 2026-12-07 — Skema Database, Constraint, Seed, dan Docker Compose
+- **Anggota**: Ledwino Galih Wandhanu (Backend 2)
+- **Permintaan**: Lengkapi `docker-compose.yml` yang terpotong serta menyusun skema 7 tabel (`001_skema.sql`), indeks/unique index parsial/trigger append-only (`002_constraint.sql`), dan data seed fiktif dengan hash `bcrypt` (`900_seed.sql`) sesuai Proposal E2, `impor.go`, `penugasan.go`, dan `openapi.yaml`.
+- **Bagian yang dipakai**: `docker-compose.yml`, `db/migrations/001_skema.sql`, `db/migrations/002_constraint.sql`, `db/migrations/900_seed.sql`
+- **Verifikasi**: Dijalankan dengan `docker compose down -v` lalu `docker compose up -d --wait db`, serta pengecekan tabel dan data seed memakai `docker compose exec db psql -U capstone -d capstone_m3b` (7 tabel terbentuk, 9 proyek dan 3 penugasan tersimpan).
+
