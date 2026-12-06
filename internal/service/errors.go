@@ -21,6 +21,13 @@ const (
 	KodeTidakDitemukan          = "TIDAK_DITEMUKAN"
 	KodeValidasiGagal           = "VALIDASI_GAGAL"
 	KodeTerlaluBanyakPermintaan = "TERLALU_BANYAK_PERMINTAAN"
+
+	// Kode galat 409 khusus penugasan Modul 3.
+	KodeKuotaHabis              = "KUOTA_HABIS"
+	KodeKelompokSudahDitugaskan = "KELOMPOK_SUDAH_DITUGASKAN"
+	KodeProyekBelumTerbit       = "PROYEK_BELUM_TERBIT"
+	KodeStatusTidakValid        = "STATUS_TIDAK_VALID"
+	KodeTidakAdaPenugasan       = "TIDAK_ADA_PENUGASAN"
 )
 
 // ErrorAPI adalah struct error sederhana agar service bisa memberi status HTTP dan kode kamus.
@@ -73,6 +80,30 @@ func errTerlaluBanyak(pesan string) *ErrorAPI {
 	return &ErrorAPI{
 		StatusHTTP: http.StatusTooManyRequests,
 		Kode:       KodeTerlaluBanyakPermintaan,
+		Pesan:      pesan,
+	}
+}
+
+func errPermintaanRusak(pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusBadRequest,
+		Kode:       KodePermintaanRusak,
+		Pesan:      pesan,
+	}
+}
+
+func errTidakDitemukan(pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusNotFound,
+		Kode:       KodeTidakDitemukan,
+		Pesan:      pesan,
+	}
+}
+
+func errKonflik(kode, pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusConflict,
+		Kode:       kode,
 		Pesan:      pesan,
 	}
 }
