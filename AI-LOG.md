@@ -1,15 +1,19 @@
 # AI Usage Log — Tim 3-B
 
 ## 2026-12-04 — Perbaikan Tahap 1 (Khusus Bagian Ziyad: Kontrak API)
-
 - **Anggota**: Ziyad Raziq Lahitidra Afey (Backend 1)
-- **Permintaan**: Mencari referensi penyusunan skema `openapi.yaml` untuk kontrak API T7 dan mengecek kesesuaian nama field dengan Kamus Data Bersama, serta meminta contoh unit test dasar untuk validasi spesifikasi di `spec_test.go`.
-- **Bagian yang dipakai**: Struktur dasar endpoint di `openapi.yaml` (disesuaikan manual dengan rancangan tim) dan referensi assertion di `spec_test.go`.
-- **Verifikasi**: Disesuaikan ulang secara manual, lalu diuji menggunakan `go test -v .`.
+- **Permintaan**: Membersihkan berkas di luar pembagian tugas Tahap 1, lalu menyusun ulang `openapi.yaml`, `spec.go`, dan `spec_test.go` dengan gaya kode sederhana sesuai pembagian tugas Minggu 1 (kontrak API T7) dan Kamus Data Bersama.
+- **Bagian yang dipakai**: `go.mod`, `openapi.yaml`, `spec.go`, `spec_test.go`, `CHANGELOG-API.md`
+- **Verifikasi**: Dijalankan dengan `go test -v .`.
 
 ## 2026-12-04 — Tahap 2 (Autentikasi, JWT, dan Middleware)
-
 - **Anggota**: Ziyad Raziq Lahitidra Afey (Backend 1)
-- **Permintaan**: Menanyakan referensi implementasi hashing `bcrypt` dan struktur klaim JWT HS256 di Go, berdiskusi mengenai logika sederhana untuk pembatasan percobaan login gagal (rate limiting), serta mengecek contoh pola penulisan middleware HTTP dan format response error.
-- **Bagian yang dipakai**: Referensi alur validasi token pada `internal/http/middleware/auth.go`, contoh pemetaan kode error di `internal/service/errors.go`, dan ide skenario uji pada `auth_test.go` serta `middleware_test.go`.
-- **Verifikasi**: Kode ditulis ulang mengikuti konvensi proyek, lalu diverifikasi dengan `go test -v . ./internal/service ./internal/http/middleware`.
+- **Permintaan**: Membuat layanan autentikasi (`bcrypt`, JWT HS256 2 jam, batas percobaan gagal 5x/15 menit, cek kepemilikan proyek) dan middleware HTTP (`Auth`, `WajibPeran`, `CORS`, `Logger`) dengan format galat Kamus Data Bersama dan gaya kode pemula.
+- **Bagian yang dipakai**: `internal/service/errors.go`, `internal/service/auth.go`, `internal/service/auth_test.go`, `internal/http/middleware/auth.go`, `internal/http/middleware/cors_logger.go`, `internal/http/middleware/middleware_test.go`
+- **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
+
+## 2026-12-06 — Tahap 3 (Impor CSV M3-01)
+- **Anggota**: Ziyad Raziq Lahitidra Afey (Backend 1)
+- **Permintaan**: Membuat layanan impor CSV parsial dan idempoten untuk pengguna, mitra, kelompok, dan anggota kelompok (`M3-01`) menggunakan `encoding/csv` sesuai Kamus Data Bersama §5 dan skenario `uji-galat/mahasiswa_42_baris_2_rusak.csv`.
+- **Bagian yang dipakai**: `internal/service/impor.go`, `internal/service/impor_test.go`
+- **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
