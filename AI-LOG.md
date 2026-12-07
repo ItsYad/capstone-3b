@@ -28,6 +28,6 @@
 - **Anggota**: Ledwino Galih Wandhanu (Backend 2)
 - **Permintaan**: Mengimplementasikan service, HTTP handler, unit test, validasi kontrak `openapi.yaml` (`kin-openapi/openapi3filter`), serta repository PostgreSQL (`pgx/v5`) dan tes integrasi database untuk proyek/moderasi/tutup/katalog v1 & v2 (`M3-02`, `M3-03`, `M3-04`, `TMB-01`) dan rekap/ekspor CSV (`M3-11`).
 - **Bagian yang dipakai**: `go.mod`, `go.sum`, `internal/service/proyek.go`, `internal/service/proyek_test.go`, `internal/service/rekap.go`, `internal/service/rekap_test.go`, `internal/http/handler/proyek.go`, `internal/http/handler/proyek_test.go`, `internal/http/handler/rekap.go`, `internal/http/handler/rekap_test.go`, `internal/repository/postgres.go`, `internal/repository/proyek.go`, `internal/repository/rekap.go`, `internal/repository/proyek_rekap_integration_test.go`
-- **Verifikasi**: Dijalankan di container `golang:1.26-alpine` terhadap `db_test` dengan `TEST_DATABASE_URL=... go test -v . ./internal/...` (seluruh unit test, uji kontrak OpenAPI, dan 2 tes integrasi PostgreSQL lulus).
+- **Verifikasi**: Dijalankan di container `golang:1.26-alpine` terhadap `db_test` dengan `TEST_DATABASE_URL=... go test -v . ./internal/...` (oruh unit test, uji kontrak OpenAPI, dan 2 tes integrasi PostgreSQL lulus).
 
 
