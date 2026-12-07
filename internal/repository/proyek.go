@@ -43,16 +43,29 @@ func (r *ProyekRepo) BuatProyek(ctx context.Context, input service.InputBuatProy
 		return nil, err
 	}
 
-	var nomorBerikut int
+	var nomorPeriode int
 	err = tx.QueryRowContext(ctx, `
-		SELECT COALESCE(MAX(substring(kode_proyek FROM '^PRJ-(\d+)$')::int), 0) + 1
+		SELECT COALESCE(MAX(substring(kode_proyek FROM '^PRJ-2026-1-(\d+)$')::int), 0)
 		FROM proyek
-	`).Scan(&nomorBerikut)
+	`).Scan(&nomorPeriode)
 	if err != nil {
 		return nil, err
 	}
 
-	kodeProyek := fmt.Sprintf("PRJ-%03d", nomorBerikut)
+	var kodeProyek string
+	if nomorPeriode > 0 {
+		kodeProyek = fmt.Sprintf("PRJ-2026-1-%03d", nomorPeriode+1)
+	} else {
+		var nomorBiasa int
+		err = tx.QueryRowContext(ctx, `
+			SELECT COALESCE(MAX(substring(kode_proyek FROM '^PRJ-(\d+)$')::int), 0) + 1
+			FROM proyek
+		`).Scan(&nomorBiasa)
+		if err != nil {
+			return nil, err
+		}
+		kodeProyek = fmt.Sprintf("PRJ-%03d", nomorBiasa)
+	}
 	row := tx.QueryRowContext(ctx, `
 		WITH inserted AS (
 			INSERT INTO proyek (kode_proyek, kode_mitra, judul, deskripsi, kebutuhan_tim, teknologi, status, dibuat_pada)
