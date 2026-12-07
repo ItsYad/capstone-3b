@@ -39,63 +39,63 @@ func TestIntegrasiPostgres_KatalogDanRekapDariSeed(t *testing.T) {
 	rekapSvc := service.NewRekapService(rekapRepo)
 	ctx := context.Background()
 
-	// 1. AC-1: Mahasiswa melihat 5 proyek tayang (3 terbit + 2 penuh), tidak melihat draf/diajukan/ditolak/ditutup
-	katMhs, err := proyekSvc.KatalogV1(ctx, service.PeranMahasiswa, "5025231001", service.FilterKatalogInput{})
+	// 1. AC-1: Mahasiswa melihat 15 proyek tayang (8 penuh + 7 terbit), tidak melihat draf/diajukan/ditolak
+	katMhs, err := proyekSvc.KatalogV1(ctx, service.PeranMahasiswa, "5025239233", service.FilterKatalogInput{})
 	if err != nil {
 		t.Fatalf("KatalogV1 mahasiswa gagal: %v", err)
 	}
-	if katMhs.Total != 5 {
-		t.Fatalf("berdasarkan 900_seed.sql mahasiswa harus melihat 5 proyek tayang, dapat %d", katMhs.Total)
+	if katMhs.Total != 15 {
+		t.Fatalf("berdasarkan data-seed mahasiswa harus melihat 15 proyek tayang, dapat %d", katMhs.Total)
 	}
 
-	// Mahasiswa akses PRJ-006 (draf) -> 404
-	_, err = proyekSvc.DetailProyek(ctx, service.PeranMahasiswa, "5025231001", "PRJ-006")
+	// Mahasiswa akses PRJ-2026-1-016 (draf) -> 404
+	_, err = proyekSvc.DetailProyek(ctx, service.PeranMahasiswa, "5025239233", "PRJ-2026-1-016")
 	if apiErr, ok := service.AmbilErrorAPI(err); !ok || apiErr.StatusHTTP != 404 {
 		t.Fatalf("akses proyek draf harus 404, dapat: %v", err)
 	}
 
 	// 2. AC-2: Filter multi-teknologi memakai indeks GIN (@>) dan pencarian kata kunci
-	katGin, err := proyekSvc.KatalogV1(ctx, service.PeranDosen, "DSN01", service.FilterKatalogInput{
+	katGin, err := proyekSvc.KatalogV1(ctx, service.PeranDosen, "RWS", service.FilterKatalogInput{
 		Teknologi: []string{"go", "postgresql"},
 		Urut:      service.UrutProyekJudul,
 	})
 	if err != nil {
 		t.Fatalf("filter teknologi GIN gagal: %v", err)
 	}
-	if katGin.Total != 2 {
-		t.Fatalf("filter go+postgresql harus menghasilkan 2 proyek (PRJ-001, PRJ-003), dapat %d", katGin.Total)
+	if katGin.Total != 5 {
+		t.Fatalf("filter go+postgresql harus menghasilkan 5 proyek tayang (001, 006, 007, 009, 010), dapat %d", katGin.Total)
 	}
 
-	katCari, err := proyekSvc.KatalogV1(ctx, service.PeranMahasiswa, "5025231001", service.FilterKatalogInput{
+	katCari, err := proyekSvc.KatalogV1(ctx, service.PeranMahasiswa, "5025239233", service.FilterKatalogInput{
 		Teknologi: []string{"go"},
-		KataKunci: "gudang",
+		KataKunci: "konseling",
 	})
-	if err != nil || katCari.Total != 1 || katCari.Data[0].KodeProyek != "PRJ-003" {
-		t.Fatalf("filter go + kata kunci 'gudang' harus PRJ-003, dapat err=%v, hasil=%+v", err, katCari)
+	if err != nil || katCari.Total != 1 || katCari.Data[0].KodeProyek != "PRJ-2026-1-009" {
+		t.Fatalf("filter go + kata kunci 'konseling' harus PRJ-2026-1-009, dapat err=%v, hasil=%+v", err, katCari)
 	}
 
-	// 3. Katalog V2 dari Postgres
-	katV2, err := proyekSvc.KatalogV2(ctx, service.PeranMahasiswa, "5025231001", service.FilterKatalogInput{
-		KodeMitra: "MTR-001",
+	// 3. Katalog V2 dari Postgres (MTR-008 punya PRJ-2026-1-008 penuh & PRJ-2026-1-010 terbit)
+	katV2, err := proyekSvc.KatalogV2(ctx, service.PeranMahasiswa, "5025239233", service.FilterKatalogInput{
+		KodeMitra: "MTR-008",
 		Urut:      service.UrutProyekJudul,
 	})
 	if err != nil || katV2.Total != 2 {
-		t.Fatalf("KatalogV2 MTR-001 harus 2 proyek tayang, dapat err=%v, hasil=%+v", err, katV2)
+		t.Fatalf("KatalogV2 MTR-008 harus 2 proyek tayang, dapat err=%v, hasil=%+v", err, katV2)
 	}
 
-	// 4. M3-11: Rekap koordinator dari 900_seed.sql
+	// 4. M3-11: Rekap koordinator dari data-seed resmi
 	rekap, err := rekapSvc.AmbilRekap(ctx, service.PeranKoordinator)
 	if err != nil {
 		t.Fatalf("AmbilRekap gagal: %v", err)
 	}
-	if len(rekap.KelompokBelumDitugaskan) != 2 {
-		t.Fatalf("harus ada 2 kelompok belum ditugaskan (CP-2026-1-03 & 04), dapat %d", len(rekap.KelompokBelumDitugaskan))
+	if len(rekap.KelompokBelumDitugaskan) != 1 || rekap.KelompokBelumDitugaskan[0].KodeKelompok != "CP-2026-1-09" {
+		t.Fatalf("harus ada 1 kelompok belum ditugaskan (CP-2026-1-09), dapat %+v", rekap.KelompokBelumDitugaskan)
 	}
-	if len(rekap.ProyekTersedia) != 3 {
-		t.Fatalf("harus ada 3 proyek tersedia (PRJ-003..005), dapat %d", len(rekap.ProyekTersedia))
+	if len(rekap.ProyekTersedia) != 7 {
+		t.Fatalf("harus ada 7 proyek tersedia (PRJ-2026-1-009..015), dapat %d", len(rekap.ProyekTersedia))
 	}
 
-	// 5. AC-10: Ekspor CSV penugasan aktif (CP-2026-1-01 & CP-2026-1-02; penugasan batal tidak ikut)
+	// 5. AC-10: Ekspor CSV penugasan aktif (CP-2026-1-01..08; penugasan batal CP-2026-1-09 tidak ikut)
 	csvBytes, err := rekapSvc.EksporPenugasanCSV(ctx, service.PeranKoordinator)
 	if err != nil {
 		t.Fatalf("EksporPenugasanCSV gagal: %v", err)
@@ -104,8 +104,8 @@ func TestIntegrasiPostgres_KatalogDanRekapDariSeed(t *testing.T) {
 	if err != nil {
 		t.Fatalf("gagal baca CSV ekspor: %v", err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("ekspor CSV harus berisi 1 header + 2 baris aktif, dapat %d baris", len(rows))
+	if len(rows) != 9 {
+		t.Fatalf("ekspor CSV harus berisi 1 header + 8 baris aktif, dapat %d baris", len(rows))
 	}
 }
 
@@ -114,11 +114,11 @@ func TestIntegrasiPostgres_SiklusProyekModerasiDanTutup(t *testing.T) {
 	defer tutupDB()
 
 	svc := service.NewProyekService(proyekRepo, func() time.Time {
-		return time.Date(2026, 12, 7, 16, 0, 0, 0, time.UTC)
+		return time.Date(2026, 12, 8, 6, 0, 0, 0, time.UTC)
 	})
 	ctx := context.Background()
 
-	// 1. Mitra membuat proyek baru di PostgreSQL
+	// 1. Mitra membuat proyek baru di PostgreSQL (melanjutkan pola PRJ-2026-1-019)
 	dibuat, err := svc.BuatProyek(ctx, service.PeranMitra, "MTR-001", service.InputProyek{
 		Judul:     "Sistem Integrasi Uji PostgreSQL",
 		Deskripsi: "Proyek uji integrasi langsung terhadap database PostgreSQL container.",
@@ -130,6 +130,9 @@ func TestIntegrasiPostgres_SiklusProyekModerasiDanTutup(t *testing.T) {
 	t.Cleanup(func() {
 		_, _ = proyekRepo.db.ExecContext(context.Background(), `DELETE FROM proyek WHERE kode_proyek = $1`, dibuat.KodeProyek)
 	})
+	if dibuat.KodeProyek != "PRJ-2026-1-019" {
+		t.Fatalf("kode proyek baru harus melanjutkan pola seed PRJ-2026-1-019, dapat: %s", dibuat.KodeProyek)
+	}
 
 	// 2. Mitra ubah & ajukan -> koordinator tolak -> mitra ajukan ulang -> koordinator terbitkan
 	if _, err := svc.UbahProyek(ctx, service.PeranMitra, "MTR-001", dibuat.KodeProyek, service.InputProyek{
@@ -164,9 +167,9 @@ func TestIntegrasiPostgres_SiklusProyekModerasiDanTutup(t *testing.T) {
 		t.Fatalf("TutupProyek postgres gagal: err=%v, hasil=%+v", err, ditutup)
 	}
 
-	// 4. Proyek PRJ-001 (punya penugasan aktif di seed) tidak dapat ditutup -> 409
-	_, err = svc.TutupProyek(ctx, service.PeranKoordinator, "PRJ-001")
+	// 4. Proyek PRJ-2026-1-001 (punya penugasan aktif di seed) tidak dapat ditutup -> 409
+	_, err = svc.TutupProyek(ctx, service.PeranKoordinator, "PRJ-2026-1-001")
 	if apiErr, ok := service.AmbilErrorAPI(err); !ok || apiErr.StatusHTTP != 409 {
-		t.Fatalf("tutup PRJ-001 yang punya penugasan aktif harus 409, dapat: %v", err)
+		t.Fatalf("tutup PRJ-2026-1-001 yang punya penugasan aktif harus 409, dapat: %v", err)
 	}
 }
