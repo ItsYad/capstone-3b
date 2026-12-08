@@ -38,10 +38,18 @@ const (
 	KodeValidasiGagal           = "VALIDASI_GAGAL"
 	KodeTerlaluBanyakPermintaan = "TERLALU_BANYAK_PERMINTAAN"
 
+<<<<<<< HEAD
 	KodeStatusTidakValid        = "STATUS_TIDAK_VALID"
 	KodeKuotaHabis              = "KUOTA_HABIS"
 	KodeKelompokSudahDitugaskan = "KELOMPOK_SUDAH_DITUGASKAN"
 	KodeProyekBelumTerbit       = "PROYEK_BELUM_TERBIT"
+=======
+	// Kode galat 409 khusus penugasan Modul 3.
+	KodeKuotaHabis              = "KUOTA_HABIS"
+	KodeKelompokSudahDitugaskan = "KELOMPOK_SUDAH_DITUGASKAN"
+	KodeProyekBelumTerbit       = "PROYEK_BELUM_TERBIT"
+	KodeStatusTidakValid        = "STATUS_TIDAK_VALID"
+>>>>>>> 261c873c6adbb6f23dff0688aa4e83d5b99f54f7
 	KodeTidakAdaPenugasan       = "TIDAK_ADA_PENUGASAN"
 )
 
@@ -116,6 +124,7 @@ func errTerlaluBanyak(pesan string) *ErrorAPI {
 	}
 }
 
+<<<<<<< HEAD
 // parsePaginasi memvalidasi query halaman (mulai 1) dan per_halaman (1..100, default 20).
 func parsePaginasi(halaman, perHalaman int) (int, int, error) {
 	if halaman == 0 {
@@ -166,4 +175,28 @@ func ParsePaginasiString(halamanRaw, perHalamanRaw string) (int, int, error) {
 		return 0, 0, errValidasiGagal("Parameter paginasi tidak valid", detail)
 	}
 	return halaman, perHalaman, nil
+=======
+func errPermintaanRusak(pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusBadRequest,
+		Kode:       KodePermintaanRusak,
+		Pesan:      pesan,
+	}
+}
+
+func errTidakDitemukan(pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusNotFound,
+		Kode:       KodeTidakDitemukan,
+		Pesan:      pesan,
+	}
+}
+
+func errKonflik(kode, pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusConflict,
+		Kode:       kode,
+		Pesan:      pesan,
+	}
+>>>>>>> 261c873c6adbb6f23dff0688aa4e83d5b99f54f7
 }
