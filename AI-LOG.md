@@ -28,3 +28,9 @@
 - **Anggota**: Ziyad Raziq Lahitidra Afey (Ketua / Backend 1)
 - **Permintaan**: Memperbaiki konflik merge dan duplikasi simbol antar anggota (`errors.go`, `penugasan.go`, `proyek.go`, `massal.go`, `cmd/impor/main.go`), melengkapi handler HTTP, repository PostgreSQL (`auth_impor.go`, `penugasan.go`), `cmd/server/main.go`, tes kontrak T7, serta dokumentasi integrasi (`docs/integrasi.md`, `docs/perubahan-kontrak.md`, `docs/postman.json`).
 - **Verifikasi**: Dijalankan dengan `go test -v ./...`, `go vet ./...`, dan `go build ./...`.
+
+## 2026-12-08 — Pengujian Transaksi & Konkurensi, Docker Compose, dan README
+- **Anggota**: Muhammad Alfaraldi Raihan (Backend 3)
+- **Permintaan**: Menambahkan pengujian transaksi dan konkurensi PostgreSQL untuk penugasan (`BuatPenugasan` paralel, satu kelompok ke dua proyek paralel, dan `PindahPenugasan` paralel), menyelaraskan `GO_VERSION` pada `docker-compose.yml` dan `.env.example` ke `1.26`, serta menyusun `README.md` lengkap (instalasi lokal, Docker Compose, pengujian, dan deploy).
+- **Bagian yang dipakai**: `internal/repository/penugasan_concurrency_test.go`, `docker-compose.yml`, `.env.example`, `README.md`
+- **Verifikasi**: Dijalankan dengan `go test -v ./...`, `go vet ./...`, dan `go build ./...`.
