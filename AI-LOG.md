@@ -17,3 +17,9 @@
 - **Permintaan**: Membuat layanan impor CSV parsial dan idempoten untuk pengguna, mitra, kelompok, dan anggota kelompok (`M3-01`) menggunakan `encoding/csv` sesuai Kamus Data Bersama §5 dan skenario `uji-galat/mahasiswa_42_baris_2_rusak.csv`.
 - **Bagian yang dipakai**: `internal/service/impor.go`, `internal/service/impor_test.go`
 - **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
+
+## 2026-12-07 — Tahap 4 (Penugasan Massal M3-07 & Tampilan per Peran M3-09)
+- **Anggota**: Ziyad Raziq Lahitidra Afey (Backend 1)
+- **Permintaan**: Membuat layanan penugasan massal CSV all-or-nothing (`M3-07`) dengan penguncian berurutan serta layanan tampilan penugasan per peran (`M3-09`) yang menyembunyikan data sensitif mahasiswa dari mitra.
+- **Bagian yang dipakai**: `internal/service/errors.go`, `internal/service/massal.go`, `internal/service/massal_test.go`, `internal/service/penugasan_peran.go`, `internal/service/penugasan_peran_test.go`
+- **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.

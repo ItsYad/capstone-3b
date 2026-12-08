@@ -3,6 +3,8 @@ package service
 import (
 	"errors"
 	"net/http"
+	"strconv"
+	"strings"
 )
 
 // Konstanta peran sesuai Kamus Data Bersama.
@@ -13,6 +15,20 @@ const (
 	PeranKoordinator = "koordinator"
 )
 
+// Status proyek dan penugasan pada Modul 3.
+const (
+	StatusProyekDraf     = "draf"
+	StatusProyekDiajukan = "diajukan"
+	StatusProyekTerbit   = "terbit"
+	StatusProyekDitolak  = "ditolak"
+	StatusProyekPenuh    = "penuh"
+	StatusProyekDitutup  = "ditutup"
+
+	StatusPenugasanDraf       = "draf"
+	StatusPenugasanDiumumkan  = "diumumkan"
+	StatusPenugasanDibatalkan = "dibatalkan"
+)
+
 // Kode galat standar sesuai Kamus Data Bersama dan Modul 3.
 const (
 	KodePermintaanRusak         = "PERMINTAAN_RUSAK"
@@ -21,6 +37,12 @@ const (
 	KodeTidakDitemukan          = "TIDAK_DITEMUKAN"
 	KodeValidasiGagal           = "VALIDASI_GAGAL"
 	KodeTerlaluBanyakPermintaan = "TERLALU_BANYAK_PERMINTAAN"
+
+	KodeStatusTidakValid        = "STATUS_TIDAK_VALID"
+	KodeKuotaHabis              = "KUOTA_HABIS"
+	KodeKelompokSudahDitugaskan = "KELOMPOK_SUDAH_DITUGASKAN"
+	KodeProyekBelumTerbit       = "PROYEK_BELUM_TERBIT"
+	KodeTidakAdaPenugasan       = "TIDAK_ADA_PENUGASAN"
 )
 
 // ErrorAPI adalah struct error sederhana agar service bisa memberi status HTTP dan kode kamus.
@@ -60,6 +82,23 @@ func errDilarang(pesan string) *ErrorAPI {
 	}
 }
 
+func errTidakDitemukan(pesan string) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusNotFound,
+		Kode:       KodeTidakDitemukan,
+		Pesan:      pesan,
+	}
+}
+
+func errKonflik(kode, pesan string, detail map[string]any) *ErrorAPI {
+	return &ErrorAPI{
+		StatusHTTP: http.StatusConflict,
+		Kode:       kode,
+		Pesan:      pesan,
+		Detail:     detail,
+	}
+}
+
 func errValidasiGagal(pesan string, detail map[string]any) *ErrorAPI {
 	return &ErrorAPI{
 		StatusHTTP: http.StatusUnprocessableEntity,
@@ -75,4 +114,56 @@ func errTerlaluBanyak(pesan string) *ErrorAPI {
 		Kode:       KodeTerlaluBanyakPermintaan,
 		Pesan:      pesan,
 	}
+}
+
+// parsePaginasi memvalidasi query halaman (mulai 1) dan per_halaman (1..100, default 20).
+func parsePaginasi(halaman, perHalaman int) (int, int, error) {
+	if halaman == 0 {
+		halaman = 1
+	}
+	if perHalaman == 0 {
+		perHalaman = 20
+	}
+
+	detail := map[string]any{}
+	if halaman < 1 {
+		detail["halaman"] = "halaman minimal 1"
+	}
+	if perHalaman < 1 || perHalaman > 100 {
+		detail["per_halaman"] = "per_halaman harus antara 1 sampai 100"
+	}
+	if len(detail) > 0 {
+		return 0, 0, errValidasiGagal("Parameter paginasi tidak valid", detail)
+	}
+	return halaman, perHalaman, nil
+}
+
+// ParsePaginasiString membantu handler mengubah query string halaman/per_halaman menjadi integer.
+func ParsePaginasiString(halamanRaw, perHalamanRaw string) (int, int, error) {
+	halaman := 1
+	perHalaman := 20
+	detail := map[string]any{}
+
+	if strings.TrimSpace(halamanRaw) != "" {
+		v, err := strconv.Atoi(strings.TrimSpace(halamanRaw))
+		if err != nil || v < 1 {
+			detail["halaman"] = "halaman harus angka minimal 1"
+		} else {
+			halaman = v
+		}
+	}
+
+	if strings.TrimSpace(perHalamanRaw) != "" {
+		v, err := strconv.Atoi(strings.TrimSpace(perHalamanRaw))
+		if err != nil || v < 1 || v > 100 {
+			detail["per_halaman"] = "per_halaman harus angka antara 1 sampai 100"
+		} else {
+			perHalaman = v
+		}
+	}
+
+	if len(detail) > 0 {
+		return 0, 0, errValidasiGagal("Parameter paginasi tidak valid", detail)
+	}
+	return halaman, perHalaman, nil
 }
