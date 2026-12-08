@@ -29,3 +29,9 @@
 - **Permintaan**: Memperbaiki konflik merge dan duplikasi simbol, melengkapi handler & repository serta `cmd/server/main.go`, lalu menyelesaikan Tahap 5 (tes matriks otorisasi E5 24 endpoint x 4 peran, tes tabel galat Kamus Data, tes snapshot v1 & kompatibilitas `/api/v2/proyek`) dan Tahap 6 (koleksi Postman 3 alur inti dan laporan 1 halaman T7 di `docs/laporan-t7.md`).
 - **Bagian yang dipakai**: `internal/http/handler/t7_lengkap_test.go`, `docs/integrasi.md`, `docs/perubahan-kontrak.md`, `docs/postman.json`, `docs/laporan-t7.md`, `cmd/server/main.go`
 - **Verifikasi**: Dijalankan dengan `go test -v -count=1 ./...`, `go vet ./...`, dan `go build ./...`.
+
+## 2026-12-08 — Pengujian Transaksi & Konkurensi, Docker Compose, dan README
+- **Anggota**: Muhammad Alfaraldi Raihan (Backend 3)
+- **Permintaan**: Menambahkan pengujian transaksi dan konkurensi PostgreSQL untuk penugasan (`BuatPenugasan` paralel, satu kelompok ke dua proyek paralel, dan `PindahPenugasan` paralel), menyelaraskan `GO_VERSION` pada `docker-compose.yml` dan `.env.example` ke `1.26`, serta menyusun `README.md` lengkap (instalasi lokal, Docker Compose, pengujian, dan deploy).
+- **Bagian yang dipakai**: `internal/repository/penugasan_concurrency_test.go`, `docker-compose.yml`, `.env.example`, `README.md`
+- **Verifikasi**: Dijalankan dengan `go test -v ./...`, `go vet ./...`, dan `go build ./...`.
