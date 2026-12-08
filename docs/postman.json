@@ -2,14 +2,16 @@
   "info": {
     "name": "MyIF Capstone 3-B (Modul 3)",
     "_postman_id": "3b000000-0000-4000-8000-000000000003",
-    "description": "Koleksi Postman / Newman untuk uji integrasi Tim 3-B sesuai openapi.yaml.",
+    "description": "Koleksi Postman / Newman untuk uji integrasi Tim 3-B termasuk 3 alur inti (ajukan proyek, moderasi, tugaskan & umumkan).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "base_url", "value": "http://localhost:8106" },
     { "key": "token_koor", "value": "" },
     { "key": "token_mitra", "value": "" },
-    { "key": "token_mhs", "value": "" }
+    { "key": "token_mhs", "value": "" },
+    { "key": "kode_proyek_uji", "value": "" },
+    { "key": "id_penugasan_uji", "value": "" }
   ],
   "item": [
     {
@@ -36,8 +38,7 @@
           "script": {
             "exec": [
               "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
-              "var json = pm.response.json();",
-              "pm.collectionVariables.set('token_koor', json.token);"
+              "pm.collectionVariables.set('token_koor', pm.response.json().token);"
             ],
             "type": "text/javascript"
           }
@@ -93,7 +94,80 @@
       }
     },
     {
-      "name": "5. Katalog v1 (Mahasiswa)",
+      "name": "5. Alur Inti 1a - Mitra Buat Proyek Draf",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "var j = pm.response.json();",
+              "pm.test('Status awal draf', function () { pm.expect(j.status).to.eql('draf'); });",
+              "pm.collectionVariables.set('kode_proyek_uji', j.kode_proyek);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_mitra}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"judul\":\"Monitoring Jadwal Ruang Lab\",\"deskripsi\":\"Membangun sistem monitoring penggunaan ruang laboratorium berbasis Go dan PostgreSQL.\",\"kebutuhan_tim\":\"2 Backend, 1 Frontend\",\"teknologi\":[\"go\",\"postgresql\",\"react\"]}"
+        },
+        "url": "{{base_url}}/api/v1/proyek"
+      }
+    },
+    {
+      "name": "6. Alur Inti 1b - Mitra Ajukan Proyek",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Status menjadi diajukan', function () { pm.expect(pm.response.json().status).to.eql('diajukan'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_mitra}}" }],
+        "url": "{{base_url}}/api/v1/proyek/{{kode_proyek_uji}}/ajukan"
+      }
+    },
+    {
+      "name": "7. Alur Inti 2 - Koordinator Moderasi Terbitkan",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Status menjadi terbit', function () { pm.expect(pm.response.json().status).to.eql('terbit'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_koor}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"keputusan\":\"terbitkan\"}" },
+        "url": "{{base_url}}/api/v1/proyek/{{kode_proyek_uji}}/moderasi"
+      }
+    },
+    {
+      "name": "8. Katalog v1 (Mahasiswa)",
       "event": [
         {
           "listen": "test",
@@ -113,7 +187,7 @@
       }
     },
     {
-      "name": "6. Katalog v2 (Mahasiswa - T7)",
+      "name": "9. Katalog v2 (Mahasiswa - T7)",
       "event": [
         {
           "listen": "test",
@@ -137,7 +211,7 @@
       }
     },
     {
-      "name": "7. Rekap Koordinator",
+      "name": "10. Rekap Koordinator",
       "event": [
         {
           "listen": "test",
@@ -161,7 +235,51 @@
       }
     },
     {
-      "name": "8. Daftar Penugasan Mitra (Privasi NRP)",
+      "name": "11. Alur Inti 3a - Koordinator Tugaskan CP-2026-1-09",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('id_penugasan_uji', pm.response.json().id_penugasan);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token_koor}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{\"kode_kelompok\":\"CP-2026-1-09\",\"kode_proyek\":\"{{kode_proyek_uji}}\"}" },
+        "url": "{{base_url}}/api/v1/penugasan"
+      }
+    },
+    {
+      "name": "12. Alur Inti 3b - Koordinator Umumkan Semua Penugasan Draf",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Minimal 1 penugasan diumumkan', function () { pm.expect(pm.response.json().jumlah_diumumkan).to.be.at.least(1); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_koor}}" }],
+        "url": "{{base_url}}/api/v1/penugasan/umumkan"
+      }
+    },
+    {
+      "name": "13. Daftar Penugasan Mitra (Privasi NRP)",
       "event": [
         {
           "listen": "test",
