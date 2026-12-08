@@ -1,0 +1,186 @@
+{
+  "info": {
+    "name": "MyIF Capstone 3-B (Modul 3)",
+    "_postman_id": "3b000000-0000-4000-8000-000000000003",
+    "description": "Koleksi Postman / Newman untuk uji integrasi Tim 3-B sesuai openapi.yaml.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8106" },
+    { "key": "token_koor", "value": "" },
+    { "key": "token_mitra", "value": "" },
+    { "key": "token_mhs", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Healthz",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Database terhubung', function () { pm.expect(pm.response.json().database).to.eql('terhubung'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": { "method": "GET", "url": "{{base_url}}/healthz" }
+    },
+    {
+      "name": "2. Login Koordinator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "var json = pm.response.json();",
+              "pm.collectionVariables.set('token_koor', json.token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"identitas\":\"KOOR01\",\"kata_sandi\":\"rahasia123\"}" },
+        "url": "{{base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "3. Login Mitra (MTR-007)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('token_mitra', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"identitas\":\"MTR-007\",\"kata_sandi\":\"rahasia123\"}" },
+        "url": "{{base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "4. Login Mahasiswa (5025239233)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.collectionVariables.set('token_mhs', pm.response.json().token);"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"identitas\":\"5025239233\",\"kata_sandi\":\"rahasia123\"}" },
+        "url": "{{base_url}}/api/v1/auth/login"
+      }
+    },
+    {
+      "name": "5. Katalog v1 (Mahasiswa)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Ada sisa_kuota', function () { pm.expect(pm.response.json().data[0]).to.have.property('sisa_kuota'); });"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+        "url": "{{base_url}}/api/v1/proyek?halaman=1&per_halaman=10"
+      }
+    },
+    {
+      "name": "6. Katalog v2 (Mahasiswa - T7)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "var item = pm.response.json().data[0];",
+              "pm.test('Ada tersedia boolean & mitra objek', function () {",
+              "  pm.expect(item).to.have.property('tersedia');",
+              "  pm.expect(item.mitra).to.have.property('kode_mitra');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_mhs}}" }],
+        "url": "{{base_url}}/api/v2/proyek?halaman=1&per_halaman=10"
+      }
+    },
+    {
+      "name": "7. Rekap Koordinator",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Ada kelompok_belum_ditugaskan & proyek_tersedia', function () {",
+              "  var j = pm.response.json();",
+              "  pm.expect(j).to.have.property('kelompok_belum_ditugaskan');",
+              "  pm.expect(j).to.have.property('proyek_tersedia');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_koor}}" }],
+        "url": "{{base_url}}/api/v1/rekap"
+      }
+    },
+    {
+      "name": "8. Daftar Penugasan Mitra (Privasi NRP)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('NRP tidak boleh bocor ke mitra', function () {",
+              "  pm.expect(pm.response.text()).to.not.include('nrp');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token_mitra}}" }],
+        "url": "{{base_url}}/api/v1/penugasan"
+      }
+    }
+  ]
+}

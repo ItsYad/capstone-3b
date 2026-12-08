@@ -18,24 +18,13 @@
 - **Bagian yang dipakai**: `internal/service/impor.go`, `internal/service/impor_test.go`
 - **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
 
-<<<<<<< HEAD
 ## 2026-12-07 — Tahap 4 (Penugasan Massal M3-07 & Tampilan per Peran M3-09)
 - **Anggota**: Ziyad Raziq Lahitidra Afey (Backend 1)
 - **Permintaan**: Membuat layanan penugasan massal CSV all-or-nothing (`M3-07`) dengan penguncian berurutan serta layanan tampilan penugasan per peran (`M3-09`) yang menyembunyikan data sensitif mahasiswa dari mitra.
 - **Bagian yang dipakai**: `internal/service/errors.go`, `internal/service/massal.go`, `internal/service/massal_test.go`, `internal/service/penugasan_peran.go`, `internal/service/penugasan_peran_test.go`
 - **Verifikasi**: Dijalankan dengan `go test -v . ./internal/service ./internal/http/middleware`.
-=======
-## 2026-12-07 — Skema Database, Constraint, Seed, dan Docker Compose
-- **Anggota**: Ledwino Galih Wandhanu (Backend 2)
-- **Permintaan**: Lengkapi `docker-compose.yml` yang terpotong serta menyusun skema 7 tabel (`001_skema.sql`), indeks/unique index parsial/trigger append-only (`002_constraint.sql`), dan data seed fiktif dengan hash `bcrypt` (`900_seed.sql`) sesuai Proposal E2, `impor.go`, `penugasan.go`, dan `openapi.yaml`.
-- **Bagian yang dipakai**: `docker-compose.yml`, `db/migrations/001_skema.sql`, `db/migrations/002_constraint.sql`, `db/migrations/900_seed.sql`
-- **Verifikasi**: Dijalankan dengan `docker compose down -v` lalu `docker compose up -d --wait db`, serta pengecekan tabel dan data seed memakai `docker compose exec db psql -U capstone -d capstone_m3b` (7 tabel terbentuk, 9 proyek dan 3 penugasan tersimpan).
 
-## 2026-12-07 — Service, Handler, Repository PostgreSQL, dan Tes Proyek, Katalog, Rekap, Ekspor
-- **Anggota**: Ledwino Galih Wandhanu (Backend 2)
-- **Permintaan**: Mengimplementasikan service, HTTP handler, unit test, validasi kontrak `openapi.yaml` (`kin-openapi/openapi3filter`), serta repository PostgreSQL (`pgx/v5`) dan tes integrasi database untuk proyek/moderasi/tutup/katalog v1 & v2 (`M3-02`, `M3-03`, `M3-04`, `TMB-01`) dan rekap/ekspor CSV (`M3-11`).
-- **Bagian yang dipakai**: `go.mod`, `go.sum`, `internal/service/proyek.go`, `internal/service/proyek_test.go`, `internal/service/rekap.go`, `internal/service/rekap_test.go`, `internal/http/handler/proyek.go`, `internal/http/handler/proyek_test.go`, `internal/http/handler/rekap.go`, `internal/http/handler/rekap_test.go`, `internal/repository/postgres.go`, `internal/repository/proyek.go`, `internal/repository/rekap.go`, `internal/repository/proyek_rekap_integration_test.go`
-- **Verifikasi**: Dijalankan di container `golang:1.26-alpine` terhadap `db_test` dengan `TEST_DATABASE_URL=... go test -v . ./internal/...` (oruh unit test, uji kontrak OpenAPI, dan 2 tes integrasi PostgreSQL lulus).
-
-
->>>>>>> 261c873c6adbb6f23dff0688aa4e83d5b99f54f7
+## 2026-12-08 — Penyelesaian Masalah Integrasi & Finalisasi Backend (Ketua Backend)
+- **Anggota**: Ziyad Raziq Lahitidra Afey (Ketua / Backend 1)
+- **Permintaan**: Memperbaiki konflik merge dan duplikasi simbol antar anggota (`errors.go`, `penugasan.go`, `proyek.go`, `massal.go`, `cmd/impor/main.go`), melengkapi handler HTTP, repository PostgreSQL (`auth_impor.go`, `penugasan.go`), `cmd/server/main.go`, tes kontrak T7, serta dokumentasi integrasi (`docs/integrasi.md`, `docs/perubahan-kontrak.md`, `docs/postman.json`).
+- **Verifikasi**: Dijalankan dengan `go test -v ./...`, `go vet ./...`, dan `go build ./...`.

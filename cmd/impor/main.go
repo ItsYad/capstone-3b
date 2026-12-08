@@ -1,2 +1,3 @@
-"package main`n`nfunc main() {}" | Set-Content -Encoding utf8 cmd\impor\main.go
-go build ./...
+package main
+
+func main() {}

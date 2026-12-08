@@ -7,7 +7,7 @@ import (
 	"time"
 )
 
-var reKodeProyek = regexp.MustCompile(`^PRJ-\d{4}-\d-\d{3}$`)
+var reKodeProyekMassal = regexp.MustCompile(`^PRJ-\d{4}-\d-\d{3}$`)
 
 // BarisPenugasanMassal mewakili satu pasangan kelompok dan proyek dari CSV.
 type BarisPenugasanMassal struct {
@@ -26,31 +26,6 @@ type InfoProyekMassal struct {
 type InfoKelompokMassal struct {
 	KodeKelompok    string
 	SudahDitugaskan bool
-}
-
-// AnggotaPenugasan adalah DTO anggota di dalam respons penugasan.
-type AnggotaPenugasan struct {
-	NRP      string  `json:"nrp,omitempty"`
-	Nama     string  `json:"nama"`
-	Angkatan *int16  `json:"angkatan,omitempty"`
-	PeranTim *string `json:"peran_tim,omitempty"`
-}
-
-// PenugasanItem adalah DTO satu penugasan sesuai openapi.yaml.
-type PenugasanItem struct {
-	IDPenugasan   int64              `json:"id_penugasan"`
-	KodeKelompok  string             `json:"kode_kelompok"`
-	NamaKelompok  string             `json:"nama_kelompok"`
-	Pembimbing    *string            `json:"pembimbing,omitempty"`
-	KodeProyek    string             `json:"kode_proyek"`
-	JudulProyek   string             `json:"judul_proyek"`
-	KodeMitra     *string            `json:"kode_mitra,omitempty"`
-	NamaMitra     *string            `json:"nama_mitra,omitempty"`
-	Status        string             `json:"status"`
-	Alasan        *string            `json:"alasan,omitempty"`
-	DibuatPada    time.Time          `json:"dibuat_pada"`
-	DiumumkanPada *time.Time         `json:"diumumkan_pada,omitempty"`
-	Anggota       []AnggotaPenugasan `json:"anggota,omitempty"`
 }
 
 // HasilPenugasanMassal adalah respons 201 untuk POST /api/v1/penugasan/massal.
@@ -118,7 +93,7 @@ func (s *MassalService) TugaskanMassal(ctx context.Context, idKoordinator int64,
 		if reKodeKelompok.MatchString(kodeKelompok) {
 			daftarKelompokUnik[kodeKelompok] = true
 		}
-		if reKodeProyek.MatchString(kodeProyek) {
+		if reKodeProyekMassal.MatchString(kodeProyek) {
 			daftarProyekUnik[kodeProyek] = true
 		}
 	}
@@ -181,7 +156,7 @@ func validasiSemuaBarisMassal(
 		switch {
 		case !reKodeKelompok.MatchString(b.KodeKelompok):
 			alasan = "format kode_kelompok harus CP-TTTT-S-nn"
-		case !reKodeProyek.MatchString(b.KodeProyek):
+		case !reKodeProyekMassal.MatchString(b.KodeProyek):
 			alasan = "format kode_proyek harus PRJ-TTTT-S-nnn"
 		case kelompokTerpakaiDiCSV[b.KodeKelompok]:
 			alasan = "kode_kelompok ganda di berkas CSV"

@@ -6,15 +6,8 @@ import (
 	"time"
 )
 
-// Konstanta status penugasan, status proyek, dan aksi riwayat sesuai Kamus Data Bersama.
+// Konstanta aksi riwayat penugasan (status proyek dan penugasan didefinisikan di errors.go).
 const (
-	StatusPenugasanDraf       = "draf"
-	StatusPenugasanDiumumkan  = "diumumkan"
-	StatusPenugasanDibatalkan = "dibatalkan"
-
-	StatusProyekTerbit = "terbit"
-	StatusProyekPenuh  = "penuh"
-
 	AksiRiwayatBuat    = "buat"
 	AksiRiwayatPindah  = "pindah"
 	AksiRiwayatBatal   = "batal"
@@ -41,8 +34,8 @@ type InfoProyek struct {
 type AnggotaPenugasan struct {
 	NRP      string  `json:"nrp,omitempty"`
 	Nama     string  `json:"nama"`
-	Angkatan *int16  `json:"angkatan"`
-	PeranTim *string `json:"peran_tim"`
+	Angkatan *int16  `json:"angkatan,omitempty"`
+	PeranTim *string `json:"peran_tim,omitempty"`
 }
 
 // PenugasanItem adalah representasi satu penugasan sesuai skema OpenAPI PenugasanItem.
@@ -50,16 +43,16 @@ type PenugasanItem struct {
 	IDPenugasan   int64              `json:"id_penugasan"`
 	KodeKelompok  string             `json:"kode_kelompok"`
 	NamaKelompok  string             `json:"nama_kelompok"`
-	Pembimbing    *string            `json:"pembimbing"`
+	Pembimbing    *string            `json:"pembimbing,omitempty"`
 	KodeProyek    string             `json:"kode_proyek"`
 	JudulProyek   string             `json:"judul_proyek"`
-	KodeMitra     *string            `json:"kode_mitra"`
-	NamaMitra     *string            `json:"nama_mitra"`
+	KodeMitra     *string            `json:"kode_mitra,omitempty"`
+	NamaMitra     *string            `json:"nama_mitra,omitempty"`
 	Status        string             `json:"status"`
-	Alasan        *string            `json:"alasan"`
+	Alasan        *string            `json:"alasan,omitempty"`
 	DibuatPada    time.Time          `json:"dibuat_pada"`
-	DiumumkanPada *time.Time         `json:"diumumkan_pada"`
-	Anggota       []AnggotaPenugasan `json:"anggota"`
+	DiumumkanPada *time.Time         `json:"diumumkan_pada,omitempty"`
+	Anggota       []AnggotaPenugasan `json:"anggota,omitempty"`
 }
 
 // UmumkanResponse adalah respons sukses untuk POST /api/v1/penugasan/umumkan.

@@ -8,14 +8,8 @@ import (
 	"unicode/utf8"
 )
 
-// Konstanta status proyek tambahan, keputusan moderasi, dan pengurutan katalog.
-// StatusProyekTerbit dan StatusProyekPenuh sudah didefinisikan di penugasan.go.
+// Konstanta keputusan moderasi dan pengurutan katalog (status proyek ada di errors.go).
 const (
-	StatusProyekDraf     = "draf"
-	StatusProyekDiajukan = "diajukan"
-	StatusProyekDitolak  = "ditolak"
-	StatusProyekDitutup  = "ditutup"
-
 	KeputusanTerbitkan = "terbitkan"
 	KeputusanTolak     = "tolak"
 
