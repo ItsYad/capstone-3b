@@ -8,14 +8,14 @@ import { pasangKlienAuth, useAuth } from '../../stores/auth'
 import { API } from '../../test/handlers'
 import { server } from '../../test/server'
 
-const koor = { id_pengguna: 1, identitas: 'K-1', nama: 'Koor', peran: 'koordinator' as const }
+const koor = { email: 'uji@myif.id', identitas: 'K-1', nama: 'Koor', peran: 'koordinator' as const }
 const galat = (kode: string, pesan: string, status: number) =>
-  HttpResponse.json({ error: { kode, pesan, detail: [] } }, { status })
+  HttpResponse.json({ error: { kode, pesan, detail: {} } }, { status })
 
-const K1 = { kode_kelompok: 'K-1', nama_kelompok: 'Kelompok Satu', jumlah_anggota: 4 }
-const K2 = { kode_kelompok: 'K-2', nama_kelompok: 'Kelompok Dua', jumlah_anggota: 4 }
-const P1 = { kode_proyek: 'P-1', judul: 'Proyek Satu', mitra: 'PT A' }
-const P2 = { kode_proyek: 'P-2', judul: 'Proyek Dua', mitra: 'PT B' }
+const K1 = { kode_kelompok: 'K-1', nama_kelompok: 'Kelompok Satu', pembimbing: 'Dosen A' }
+const K2 = { kode_kelompok: 'K-2', nama_kelompok: 'Kelompok Dua', pembimbing: null }
+const P1 = { kode_proyek: 'P-1', judul: 'Proyek Satu', kode_mitra: 'M-A' }
+const P2 = { kode_proyek: 'P-2', judul: 'Proyek Dua', kode_mitra: 'M-B' }
 const penugasan = (o = {}) => ({ id_penugasan: 7, kode_kelompok: 'K-9', nama_kelompok: 'Kel Sembilan', kode_proyek: 'P-3', judul_proyek: 'Proyek Tiga', status: 'draf', dibuat_pada: '2026-12-02T09:00:00+07:00', ...o })
 
 // Keadaan server palsu, diubah per tes lalu dibaca ulang tiap GET (data selalu dimuat ulang).
@@ -26,9 +26,13 @@ function pasangDasar() {
   server.use(
     http.get(`${API}/rekap`, () => {
       counter.rekap++
-      return HttpResponse.json({ kelompok_belum_ditugaskan: dunia.kelompok, proyek_tersedia: dunia.proyek, jumlah_penugasan_draf: dunia.draf })
+      return HttpResponse.json({ kelompok_belum_ditugaskan: dunia.kelompok, proyek_tersedia: dunia.proyek })
     }),
-    http.get(`${API}/penugasan`, () => {
+    http.get(`${API}/penugasan`, ({ request }) => {
+      // Jumlah draf diambil dari total GET /penugasan?status=draf (rekap tidak memuatnya).
+      if (new URL(request.url).searchParams.get('status') === 'draf') {
+        return HttpResponse.json({ halaman: 1, per_halaman: 1, total: dunia.draf, data: [] })
+      }
       counter.daftar++
       return HttpResponse.json({ halaman: 1, per_halaman: 20, total: dunia.daftar.length, data: dunia.daftar })
     }),
@@ -255,7 +259,7 @@ describe('pindah dan batal', () => {
     expect(await within(dlg).findByText('Alasan minimal 5 karakter')).toBeInTheDocument()
     await u.type(within(dlg).getByLabelText('Alasan'), 'defg')
     await u.click(within(dlg).getByRole('button', { name: 'Pindahkan' }))
-    await waitFor(() => expect(body).toEqual({ kode_proyek_tujuan: 'P-2', alasan: 'abcdefg' }))
+    await waitFor(() => expect(body).toEqual({ ke_kode_proyek: 'P-2', alasan: 'abcdefg' }))
   })
 })
 

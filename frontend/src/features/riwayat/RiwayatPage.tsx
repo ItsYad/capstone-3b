@@ -1,5 +1,4 @@
 import { riwayatPenugasan } from '../../api/penugasan'
-import { Isian } from '../../components/Field'
 import { Hasil } from '../../components/Halaman'
 import { Kosong } from '../../components/Keadaan'
 import { Paginasi } from '../../components/Paginasi'
@@ -8,20 +7,16 @@ import { useFetch } from '../../hooks/useFetch'
 import { useQueryParams } from '../../hooks/useQueryParams'
 
 export default function RiwayatPage() {
-  const { baca, bacaAngka, ubah } = useQueryParams()
-  const kelompok = baca('kode_kelompok')
+  const { bacaAngka, ubah } = useQueryParams()
   const halaman = bacaAngka('halaman', 1)
   const state = useFetch(
-    (s) => riwayatPenugasan({ kode_kelompok: kelompok, halaman, per_halaman: 20 }, s),
-    [kelompok, halaman],
+    (s) => riwayatPenugasan({ halaman, per_halaman: 20 }, s),
+    [halaman],
   )
 
   return (
     <section>
       <h1 className="text-xl font-semibold">Riwayat penugasan</h1>
-      <div className="mt-3 max-w-xs">
-        <Isian label="Kode kelompok" type="text" value={kelompok} onChange={(e) => ubah({ kode_kelompok: e.target.value.trim() })} />
-      </div>
       <div className="mt-4" aria-busy={state.loading}>
         <Hasil state={state}>
           {(d) =>

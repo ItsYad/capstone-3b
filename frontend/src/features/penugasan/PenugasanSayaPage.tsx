@@ -31,7 +31,7 @@ export default function PenugasanSayaPage() {
                       </p>
                       <p className="text-teks-redup">
                         {p.kode_proyek}
-                        {p.mitra && <> &middot; {p.mitra}</>} &middot; diumumkan {formatWib(p.diumumkan_pada)}
+                        {p.nama_mitra && <> &middot; {p.nama_mitra}</>} &middot; diumumkan {formatWib(p.diumumkan_pada)}
                       </p>
                       {/* Mitra melihat nama dan angkatan saja; API tidak mengirim NRP atau email. */}
                       {p.anggota && p.anggota.length > 0 && (

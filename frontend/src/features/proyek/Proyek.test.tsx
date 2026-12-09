@@ -8,7 +8,7 @@ import { pasangKlienAuth, useAuth } from '../../stores/auth'
 import { API } from '../../test/handlers'
 import { server } from '../../test/server'
 
-const mitra = { id_pengguna: 3, identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' as const }
+const mitra = { email: 'uji@myif.id', identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' as const }
 const proyek = { kode_proyek: 'P-1', kode_mitra: 'M-1', mitra: 'PT Uji', judul: 'Judul Uji', deskripsi: 'x'.repeat(30), teknologi: ['go'], status: 'draf', sisa_kuota: 0, dibuat_pada: '2026-11-25T10:15:00+07:00' }
 const DESKRIPSI = 'Deskripsi proyek uji yang cukup panjang.'
 
@@ -47,7 +47,7 @@ describe('formulir proyek mitra', () => {
     server.use(
       http.post(`${API}/proyek`, () =>
         HttpResponse.json(
-          { error: { kode: 'VALIDASI_GAGAL', pesan: 'Data tidak valid.', detail: [{ field: 'judul', pesan: 'Judul sudah dipakai' }] } },
+          { error: { kode: 'VALIDASI_GAGAL', pesan: 'Data tidak valid.', detail: { judul: 'Judul sudah dipakai' } } },
           { status: 422 },
         ),
       ),
@@ -94,7 +94,7 @@ describe('formulir proyek mitra', () => {
   it('401 saat kirim: setelah login ulang isian pulih dan pengguna kembali ke formulir', async () => {
     server.use(
       http.post(`${API}/proyek`, () =>
-        HttpResponse.json({ error: { kode: 'TOKEN_TIDAK_VALID', pesan: 'x', detail: [] } }, { status: 401 }),
+        HttpResponse.json({ error: { kode: 'TOKEN_TIDAK_VALID', pesan: 'x', detail: {} } }, { status: 401 }),
       ),
       http.post(`${API}/auth/login`, () =>
         HttpResponse.json({ token: 't2', kedaluwarsa_pada: '2099-01-01T00:00:00Z', pengguna: mitra }),

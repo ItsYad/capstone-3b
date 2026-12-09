@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Pemeriksaan kesehatan (BASE-09) */
+        /** Cek status aplikasi dan database */
         get: {
             parameters: {
                 query?: never;
@@ -21,16 +21,13 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Proses hidup dan database menjawab ping */
+                /** @description Aplikasi dan database siap */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example ok */
-                            status: string;
-                        };
+                        "application/json": components["schemas"]["ResponHealthz"];
                     };
                 };
                 /** @description Database tidak terjangkau */
@@ -39,7 +36,7 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Galat"];
+                        "application/json": components["schemas"]["ResponHealthz"];
                     };
                 };
             };
@@ -59,7 +56,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Kontrak API ini (BASE-07) */
+        /** Mengambil file spesifikasi openapi.yaml */
         get: {
             parameters: {
                 query?: never;
@@ -69,7 +66,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Berkas openapi.yaml */
+                /** @description File kontrak OpenAPI */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -97,7 +94,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Login dengan identitas dan kata sandi (BASE-01) */
+        /** Login pengguna memakai identitas dan kata sandi */
         post: {
             parameters: {
                 query?: never;
@@ -107,27 +104,23 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** @example K-ADMIN-01 */
-                        identitas: string;
-                        /** @example rahasia-seed */
-                        kata_sandi: string;
-                    };
+                    "application/json": components["schemas"]["LoginRequest"];
                 };
             };
             responses: {
-                /** @description Login berhasil */
+                /** @description Berhasil login dan mendapat token JWT */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["LoginHasil"];
+                        "application/json": components["schemas"]["LoginResponse"];
                     };
                 };
-                401: components["responses"]["KredensialSalah"];
-                422: components["responses"]["ValidasiGagal"];
-                429: components["responses"]["TerlaluBanyakPercobaan"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                422: components["responses"]["Error422"];
+                429: components["responses"]["Error429"];
             };
         };
         delete?: never;
@@ -145,10 +138,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Impor akun pengguna dari CSV (M3-01, BASE-01)
-         * @description Kolom identitas,nama,email,peran,kata_sandi. Idempoten menurut identitas. Satu baris salah menggagalkan seluruh impor.
-         */
+        /** Impor akun pengguna awal dari CSV */
         post: {
             parameters: {
                 query?: never;
@@ -156,12 +146,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["BerkasCsv"];
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadCSV"];
+                };
+            };
             responses: {
-                200: components["responses"]["ImporBerhasil"];
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                422: components["responses"]["ValidasiGagal"];
+                /** @description Laporan impor CSV (parsial dan idempoten) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LaporanImpor"];
+                    };
+                };
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -179,10 +182,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Impor mitra dari CSV (M3-01)
-         * @description Kolom kode_mitra,nama,kontak_email. Idempoten menurut kode_mitra.
-         */
+        /** Impor data mitra dari CSV */
         post: {
             parameters: {
                 query?: never;
@@ -190,12 +190,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["BerkasCsv"];
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadCSV"];
+                };
+            };
             responses: {
-                200: components["responses"]["ImporBerhasil"];
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                422: components["responses"]["ValidasiGagal"];
+                /** @description Laporan impor mitra */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LaporanImpor"];
+                    };
+                };
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -213,10 +226,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Impor kelompok dari CSV (M3-01)
-         * @description Kolom kode_kelompok,nama,pembimbing. pembimbing harus identitas akun berperan dosen.
-         */
+        /** Impor data kelompok dari CSV */
         post: {
             parameters: {
                 query?: never;
@@ -224,12 +234,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["BerkasCsv"];
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadCSV"];
+                };
+            };
             responses: {
-                200: components["responses"]["ImporBerhasil"];
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                422: components["responses"]["ValidasiGagal"];
+                /** @description Laporan impor kelompok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LaporanImpor"];
+                    };
+                };
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -247,10 +270,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Impor anggota kelompok dari CSV (M3-01)
-         * @description Kolom kode_kelompok,nrp,nama,angkatan (angkatan opsional). nrp harus akun berperan mahasiswa.
-         */
+        /** Impor anggota kelompok dari CSV */
         post: {
             parameters: {
                 query?: never;
@@ -258,12 +278,25 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["BerkasCsv"];
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadCSV"];
+                };
+            };
             responses: {
-                200: components["responses"]["ImporBerhasil"];
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                422: components["responses"]["ValidasiGagal"];
+                /** @description Laporan impor anggota kelompok */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LaporanImpor"];
+                    };
+                };
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -279,27 +312,20 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /**
-         * Daftar proyek / katalog (M3-04, M3-03)
-         * @description mahasiswa dan dosen: hanya proyek terbit dan penuh.
-         *     mitra: hanya proyek miliknya (semua status).
-         *     koordinator: semua proyek; parameter status hanya berlaku untuk koordinator (antrean moderasi: status=diajukan).
-         */
+        /** Melihat daftar proyek (katalog v1) */
         get: {
             parameters: {
                 query?: {
-                    /** @description Boleh diulang (teknologi=go&teknologi=react); proyek harus memuat semua label. */
-                    teknologi?: components["parameters"]["Teknologi"];
-                    kode_mitra?: components["parameters"]["KodeMitra"];
-                    /** @description Kata kunci pada judul dan deskripsi. */
-                    q?: components["parameters"]["Q"];
-                    urut?: components["parameters"]["Urut"];
-                    /** @description Hanya untuk koordinator; peran lain diabaikan atau 422 (putuskan PIC kontrak). */
-                    status?: components["parameters"]["StatusProyek"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    halaman?: components["parameters"]["Halaman"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    per_halaman?: components["parameters"]["PerHalaman"];
+                    /** @description Bisa diisi lebih dari satu, contoh ?teknologi=go&teknologi=react */
+                    teknologi?: string[];
+                    kode_mitra?: string;
+                    /** @description Kata kunci judul atau deskripsi (maksimal 100 karakter) */
+                    q?: string;
+                    urut?: "terbaru" | "judul";
+                    /** @description Hanya dipakai oleh koordinator (misal untuk melihat antrean moderasi) */
+                    status?: "draf" | "diajukan" | "terbit" | "ditolak" | "penuh" | "ditutup";
+                    halaman?: number;
+                    per_halaman?: number;
                 };
                 header?: never;
                 path?: never;
@@ -307,23 +333,21 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Daftar proyek berpaginasi */
+                /** @description Daftar proyek v1 */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["MetaPaginasi"] & {
-                            data: components["schemas"]["Proyek"][];
-                        };
+                        "application/json": components["schemas"]["DaftarProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                422: components["responses"]["ValidasiGagal"];
+                401: components["responses"]["Error401"];
+                422: components["responses"]["Error422"];
             };
         };
         put?: never;
-        /** Mitra membuat proyek berstatus draf (M3-02) */
+        /** Mitra membuat proyek draf baru */
         post: {
             parameters: {
                 query?: never;
@@ -333,22 +357,23 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["ProyekInput"];
+                    "application/json": components["schemas"]["ProyekRequest"];
                 };
             };
             responses: {
-                /** @description Proyek dibuat */
+                /** @description Proyek draf berhasil dibuat */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -361,21 +386,16 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                kode_proyek: components["parameters"]["KodeProyekPath"];
-            };
+            path?: never;
             cookie?: never;
         };
-        /**
-         * Detail proyek (M3-04)
-         * @description Mahasiswa dan dosen yang meminta proyek belum terbit menerima 404. Mitra lain menerima 403.
-         */
+        /** Melihat detail satu proyek */
         get: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    kode_proyek: components["parameters"]["KodeProyekPath"];
+                    kode_proyek: string;
                 };
                 cookie?: never;
             };
@@ -387,44 +407,46 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                422: components["responses"]["Error422"];
             };
         };
-        /** Mitra mengubah proyek miliknya selama draf atau ditolak (M3-02) */
+        /** Mitra mengubah proyek miliknya selama berstatus draf atau ditolak */
         put: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    kode_proyek: components["parameters"]["KodeProyekPath"];
+                    kode_proyek: string;
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["ProyekInput"];
+                    "application/json": components["schemas"]["ProyekRequest"];
                 };
             };
             responses: {
-                /** @description Proyek diubah */
+                /** @description Proyek berhasil diperbarui */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["StatusTidakValid"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         post?: never;
@@ -438,38 +460,36 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                kode_proyek: components["parameters"]["KodeProyekPath"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Mitra mengajukan proyek untuk dimoderasi (M3-02) */
+        /** Mitra mengajukan proyek untuk dimoderasi koordinator */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    kode_proyek: components["parameters"]["KodeProyekPath"];
+                    kode_proyek: string;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Status menjadi diajukan */
+                /** @description Status proyek berubah menjadi diajukan */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["StatusTidakValid"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
             };
         };
         delete?: never;
@@ -482,43 +502,42 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                kode_proyek: components["parameters"]["KodeProyekPath"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Koordinator menerbitkan atau menolak proyek (M3-03) */
+        /** Koordinator menerbitkan atau menolak proyek */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    kode_proyek: components["parameters"]["KodeProyekPath"];
+                    kode_proyek: string;
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["ModerasiInput"];
+                    "application/json": components["schemas"]["ModerasiRequest"];
                 };
             };
             responses: {
-                /** @description Status menjadi terbit atau ditolak */
+                /** @description Proyek berhasil dimoderasi */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["StatusTidakValid"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -531,38 +550,36 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                kode_proyek: components["parameters"]["KodeProyekPath"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Koordinator menutup proyek terbit tanpa penugasan aktif (TMB-01) */
+        /** Koordinator menutup proyek yang belum punya penugasan aktif */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    kode_proyek: components["parameters"]["KodeProyekPath"];
+                    kode_proyek: string;
                 };
                 cookie?: never;
             };
             requestBody?: never;
             responses: {
-                /** @description Status menjadi ditutup */
+                /** @description Status proyek berubah menjadi ditutup */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Proyek"];
+                        "application/json": components["schemas"]["ProyekV1"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["StatusTidakValid"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
             };
         };
         delete?: never;
@@ -579,27 +596,21 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Katalog v2 - perubahan yang merusak kompatibilitas (T7)
-         * @description Sama dengan GET /api/v1/proyek, kecuali bentuk item:
-         *     - sisa_kuota (angka 0/1) diganti tersedia (boolean),
-         *     - mitra berubah dari string nama menjadi objek {kode_mitra, nama}.
-         *     /api/v1/proyek tetap berjalan tanpa perubahan.
+         * Katalog proyek versi 2 (perubahan breaking untuk jalur T7)
+         * @description Perbedaan dari /api/v1/proyek:
+         *     - sisa_kuota (0/1) diganti menjadi tersedia (boolean)
+         *     - mitra yang tadinya string nama diganti menjadi objek { kode_mitra, nama }
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description Boleh diulang (teknologi=go&teknologi=react); proyek harus memuat semua label. */
-                    teknologi?: components["parameters"]["Teknologi"];
-                    kode_mitra?: components["parameters"]["KodeMitra"];
-                    /** @description Kata kunci pada judul dan deskripsi. */
-                    q?: components["parameters"]["Q"];
-                    urut?: components["parameters"]["Urut"];
-                    /** @description Hanya untuk koordinator; peran lain diabaikan atau 422 (putuskan PIC kontrak). */
-                    status?: components["parameters"]["StatusProyek"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    halaman?: components["parameters"]["Halaman"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    per_halaman?: components["parameters"]["PerHalaman"];
+                    teknologi?: string[];
+                    kode_mitra?: string;
+                    q?: string;
+                    urut?: "terbaru" | "judul";
+                    status?: "draf" | "diajukan" | "terbit" | "ditolak" | "penuh" | "ditutup";
+                    halaman?: number;
+                    per_halaman?: number;
                 };
                 header?: never;
                 path?: never;
@@ -607,19 +618,17 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Daftar proyek v2 berpaginasi */
+                /** @description Daftar proyek v2 */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["MetaPaginasi"] & {
-                            data: components["schemas"]["ProyekV2"][];
-                        };
+                        "application/json": components["schemas"]["DaftarProyekV2"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                422: components["responses"]["ValidasiGagal"];
+                401: components["responses"]["Error401"];
+                422: components["responses"]["Error422"];
             };
         };
         put?: never;
@@ -637,7 +646,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Rekap koordinator (M3-11) */
+        /** Rekap kelompok belum ditugaskan dan proyek yang masih tersedia */
         get: {
             parameters: {
                 query?: never;
@@ -647,17 +656,17 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Kelompok belum ditugaskan, proyek tersedia, jumlah penugasan draf */
+                /** @description Data rekap koordinator */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Rekap"];
+                        "application/json": components["schemas"]["RekapResponse"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
             };
         };
         put?: never;
@@ -676,22 +685,19 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daftar penugasan sesuai peran (M3-09)
-         * @description koordinator: semua penugasan (draf, diumumkan, dibatalkan); filter status opsional.
-         *     mahasiswa: penugasan diumumkan milik kelompoknya.
-         *     dosen: penugasan diumumkan pada kelompok bimbingannya.
-         *     mitra: penugasan diumumkan pada proyek miliknya; anggota hanya nama dan angkatan.
-         *     Sebelum pengumuman, mahasiswa, dosen, dan mitra menerima daftar kosong.
+         * Melihat penugasan sesuai peran (M3-09)
+         * @description - mahasiswa: hanya melihat proyek yang ditugaskan ke kelompoknya setelah diumumkan
+         *     - dosen: hanya melihat penugasan kelompok bimbingannya setelah diumumkan
+         *     - mitra: hanya melihat kelompok di proyek miliknya setelah diumumkan (nama dan angkatan saja, tanpa NRP dan email)
+         *     - koordinator: melihat semua penugasan
          */
         get: {
             parameters: {
                 query?: {
-                    /** @description Hanya untuk koordinator. */
-                    status?: components["schemas"]["StatusPenugasan"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    halaman?: components["parameters"]["Halaman"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    per_halaman?: components["parameters"]["PerHalaman"];
+                    /** @description Khusus koordinator untuk memfilter status penugasan */
+                    status?: "draf" | "diumumkan" | "dibatalkan";
+                    halaman?: number;
+                    per_halaman?: number;
                 };
                 header?: never;
                 path?: never;
@@ -699,22 +705,21 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Daftar penugasan berpaginasi */
+                /** @description Daftar penugasan sesuai peran */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["MetaPaginasi"] & {
-                            data: components["schemas"]["Penugasan"][];
-                        };
+                        "application/json": components["schemas"]["DaftarPenugasan"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
+                401: components["responses"]["Error401"];
+                422: components["responses"]["Error422"];
             };
         };
         put?: never;
-        /** Koordinator menugaskan kelompok ke proyek terbit (M3-05) */
+        /** Menugaskan satu kelompok ke proyek terbit */
         post: {
             parameters: {
                 query?: never;
@@ -724,29 +729,25 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** @example K-04 */
-                        kode_kelompok: string;
-                        /** @example P-12 */
-                        kode_proyek: string;
-                    };
+                    "application/json": components["schemas"]["BuatPenugasanRequest"];
                 };
             };
             responses: {
-                /** @description Penugasan dibuat berstatus draf; proyek menjadi penuh */
+                /** @description Penugasan draf berhasil dibuat */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Penugasan"];
+                        "application/json": components["schemas"]["PenugasanItem"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["KonflikPenugasan"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -764,10 +765,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /**
-         * Penugasan massal lewat CSV, semua atau tidak sama sekali (M3-07)
-         * @description Kolom kode_kelompok,kode_proyek. Bila ada baris bermasalah, tidak ada yang disimpan dan 422 memuat semua baris bermasalah di detail.
-         */
+        /** Penugasan massal lewat CSV (all-or-nothing, M3-07) */
         post: {
             parameters: {
                 query?: never;
@@ -775,24 +773,26 @@ export interface paths {
                 path?: never;
                 cookie?: never;
             };
-            requestBody: components["requestBodies"]["BerkasCsv"];
+            requestBody: {
+                content: {
+                    "multipart/form-data": components["schemas"]["UploadCSV"];
+                };
+            };
             responses: {
-                /** @description Semua baris tersimpan */
+                /** @description Semua baris CSV berhasil ditugaskan */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example 12 */
-                            dibuat: number;
-                        };
+                        "application/json": components["schemas"]["PenugasanMassalResponse"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                409: components["responses"]["KonflikPenugasan"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -805,51 +805,42 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id_penugasan: components["parameters"]["IdPenugasanPath"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /**
-         * Memindahkan penugasan ke proyek lain dengan alasan (M3-06)
-         * @description Penugasan lama menjadi dibatalkan dan penugasan baru dibuat dengan status yang sama, dalam satu transaksi. Bila tujuan penuh, tidak ada yang berubah.
-         */
+        /** Memindahkan penugasan ke proyek lain dengan alasan */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id_penugasan: components["parameters"]["IdPenugasanPath"];
+                    id_penugasan: number;
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** @example P-15 */
-                        kode_proyek_tujuan: string;
-                        /** @example Permintaan koordinator setelah evaluasi minat. */
-                        alasan: string;
-                    };
+                    "application/json": components["schemas"]["PindahPenugasanRequest"];
                 };
             };
             responses: {
-                /** @description Penugasan baru di proyek tujuan */
+                /** @description Penugasan baru di proyek tujuan berhasil dibuat */
                 201: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Penugasan"];
+                        "application/json": components["schemas"]["PenugasanItem"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["KonflikPenugasan"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -862,46 +853,42 @@ export interface paths {
         parameters: {
             query?: never;
             header?: never;
-            path: {
-                id_penugasan: components["parameters"]["IdPenugasanPath"];
-            };
+            path?: never;
             cookie?: never;
         };
         get?: never;
         put?: never;
-        /** Membatalkan penugasan dengan alasan (M3-06) */
+        /** Membatalkan penugasan dengan alasan */
         post: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    id_penugasan: components["parameters"]["IdPenugasanPath"];
+                    id_penugasan: number;
                 };
                 cookie?: never;
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        /** @example Kelompok dibubarkan. */
-                        alasan: string;
-                    };
+                    "application/json": components["schemas"]["BatalPenugasanRequest"];
                 };
             };
             responses: {
-                /** @description Penugasan dibatalkan; proyek kembali terbit */
+                /** @description Penugasan dibatalkan dan proyek kembali terbit */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["Penugasan"];
+                        "application/json": components["schemas"]["PenugasanItem"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                404: components["responses"]["TidakDitemukan"];
-                409: components["responses"]["StatusTidakValid"];
-                422: components["responses"]["ValidasiGagal"];
+                400: components["responses"]["Error400"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                404: components["responses"]["Error404"];
+                409: components["responses"]["Error409"];
+                422: components["responses"]["Error422"];
             };
         };
         delete?: never;
@@ -919,7 +906,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Mengumumkan semua penugasan draf sekaligus (M3-08) */
+        /** Mengumumkan semua penugasan berstatus draf sekaligus */
         post: {
             parameters: {
                 query?: never;
@@ -929,43 +916,18 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Semua penugasan draf menjadi diumumkan */
+                /** @description Semua penugasan draf berhasil diumumkan */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            /** @example 12 */
-                            jumlah_diumumkan: number;
-                            /**
-                             * Format: date-time
-                             * @example 2026-12-02T09:00:00+07:00
-                             */
-                            diumumkan_pada: string;
-                        };
+                        "application/json": components["schemas"]["UmumkanResponse"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
-                /** @description Tidak ada penugasan draf */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        /**
-                         * @example {
-                         *       "error": {
-                         *         "kode": "TIDAK_ADA_PENUGASAN",
-                         *         "pesan": "Tidak ada penugasan draf untuk diumumkan.",
-                         *         "detail": []
-                         *       }
-                         *     }
-                         */
-                        "application/json": components["schemas"]["Galat"];
-                    };
-                };
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                409: components["responses"]["Error409"];
             };
         };
         delete?: never;
@@ -981,15 +943,12 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Riwayat perubahan penugasan, hanya bertambah (M3-10) */
+        /** Melihat riwayat perubahan penugasan (M3-10) */
         get: {
             parameters: {
                 query?: {
-                    kode_kelompok?: string;
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    halaman?: components["parameters"]["Halaman"];
-                    /** @description SAMAKAN DENGAN KAMUS. */
-                    per_halaman?: components["parameters"]["PerHalaman"];
+                    halaman?: number;
+                    per_halaman?: number;
                 };
                 header?: never;
                 path?: never;
@@ -997,19 +956,18 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Riwayat berpaginasi, terbaru lebih dulu */
+                /** @description Daftar riwayat penugasan */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": components["schemas"]["MetaPaginasi"] & {
-                            data: components["schemas"]["Riwayat"][];
-                        };
+                        "application/json": components["schemas"]["DaftarRiwayatPenugasan"];
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
+                422: components["responses"]["Error422"];
             };
         };
         put?: never;
@@ -1027,7 +985,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ekspor CSV penugasan aktif (M3-11) */
+        /** Ekspor penugasan aktif menjadi file CSV (M3-11) */
         get: {
             parameters: {
                 query?: never;
@@ -1037,22 +995,17 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description CSV kode_kelompok,kode_proyek */
+                /** @description File CSV berisi kolom kode_kelompok,kode_proyek */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        /**
-                         * @example kode_kelompok,kode_proyek
-                         *     K-04,P-12
-                         *     K-07,P-03
-                         */
                         "text/csv": string;
                     };
                 };
-                401: components["responses"]["TidakTerautentikasi"];
-                403: components["responses"]["Dilarang"];
+                401: components["responses"]["Error401"];
+                403: components["responses"]["Error403"];
             };
         };
         put?: never;
@@ -1067,418 +1020,260 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** @description SAMAKAN DENGAN KAMUS. Logika klien bercabang pada kode; pesan untuk ditampilkan. */
-        Galat: {
-            error: {
-                /** @example VALIDASI_GAGAL */
-                kode: string;
-                /** @example Data tidak valid. */
-                pesan: string;
-                detail?: {
-                    field?: string;
-                    /** @description Nomor baris CSV (header = baris 1) */
-                    baris?: number;
-                    pesan?: string;
-                }[];
-            };
-        };
-        /** @description SAMAKAN DENGAN KAMUS. */
-        MetaPaginasi: {
-            /** @example 1 */
-            halaman: number;
-            /** @example 20 */
-            per_halaman: number;
-            /** @example 24 */
-            total: number;
-        };
-        /** @enum {string} */
-        Peran: "mahasiswa" | "dosen" | "mitra" | "koordinator";
-        /**
-         * @example terbit
-         * @enum {string}
-         */
-        StatusProyek: "terbit" | "penuh" | "draf" | "diajukan" | "ditolak" | "ditutup";
-        /** @enum {string} */
-        StatusPenugasan: "draf" | "diumumkan" | "dibatalkan";
-        LoginHasil: {
-            /** @example eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.contoh.tanda-tangan */
-            token: string;
+        ResponHealthz: {
+            /** @example sehat */
+            status: string;
+            /** @example terhubung */
+            database: string;
             /**
              * Format: date-time
-             * @example 2026-11-26T11:00:00+07:00
-             */
-            kedaluwarsa_pada: string;
-            pengguna: {
-                /** @example 1 */
-                id_pengguna: number;
-                /** @example K-ADMIN-01 */
-                identitas: string;
-                /** @example Koordinator Contoh */
-                nama: string;
-                peran: components["schemas"]["Peran"];
-            };
-        };
-        ProyekInput: {
-            /** @example Sistem Antrean Klinik Berbasis Web */
-            judul: string;
-            /** @example Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status. */
-            deskripsi: string;
-            /**
-             * @example [
-             *       "go",
-             *       "react"
-             *     ]
-             */
-            teknologi?: string[];
-            /** @example Dua backend, satu frontend, satu data analis. */
-            kebutuhan_tim?: string | null;
-        };
-        Proyek: {
-            /** @example P-12 */
-            kode_proyek: string;
-            /** @example M-03 */
-            kode_mitra: string;
-            /**
-             * @description Nama mitra (v1)
-             * @example PT Contoh Teknologi
-             */
-            mitra: string;
-            /** @example Sistem Antrean Klinik Berbasis Web */
-            judul: string;
-            /** @example Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status. */
-            deskripsi: string;
-            /**
-             * @example [
-             *       "go",
-             *       "react"
-             *     ]
-             */
-            teknologi: string[];
-            /** @example Dua backend, satu frontend, satu data analis. */
-            kebutuhan_tim?: string | null;
-            status: components["schemas"]["StatusProyek"];
-            /**
-             * @description Nilai turunan dari status (terbit = 1, selain itu 0); tidak disimpan di database.
-             * @example 1
-             */
-            sisa_kuota: number;
-            /**
-             * @description Hanya dikirim ke mitra pemilik dan koordinator.
-             * @example null
-             */
-            alasan_penolakan?: string | null;
-            /**
-             * Format: date-time
-             * @example 2026-11-25T10:15:00+07:00
-             */
-            dibuat_pada: string;
-        };
-        ProyekV2: {
-            /** @example P-12 */
-            kode_proyek: string;
-            mitra: {
-                /** @example M-03 */
-                kode_mitra: string;
-                /** @example PT Contoh Teknologi */
-                nama: string;
-            };
-            /** @example Sistem Antrean Klinik Berbasis Web */
-            judul: string;
-            /** @example Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status. */
-            deskripsi: string;
-            /**
-             * @example [
-             *       "go",
-             *       "react"
-             *     ]
-             */
-            teknologi: string[];
-            kebutuhan_tim?: string | null;
-            status: components["schemas"]["StatusProyek"];
-            /** @example true */
-            tersedia: boolean;
-            alasan_penolakan?: string | null;
-            /**
-             * Format: date-time
-             * @example 2026-11-25T10:15:00+07:00
-             */
-            dibuat_pada: string;
-        };
-        ModerasiInput: {
-            /**
-             * @example terbitkan
-             * @enum {string}
-             */
-            keputusan: "terbitkan" | "tolak";
-            /** @description Wajib bila keputusan = tolak. */
-            alasan_penolakan?: string;
-        };
-        Penugasan: {
-            /**
-             * Format: int64
-             * @example 31
-             */
-            id_penugasan: number;
-            /** @example K-04 */
-            kode_kelompok: string;
-            /** @example Kelompok Empat */
-            nama_kelompok: string;
-            /** @example P-12 */
-            kode_proyek: string;
-            /** @example Sistem Antrean Klinik Berbasis Web */
-            judul_proyek: string;
-            /** @example PT Contoh Teknologi */
-            mitra?: string;
-            status: components["schemas"]["StatusPenugasan"];
-            /** @example null */
-            alasan?: string | null;
-            /** @description Untuk mitra hanya nama dan angkatan (tanpa NRP dan email). */
-            anggota?: {
-                /** @example Mahasiswa Contoh */
-                nama: string;
-                /** @example 2023 */
-                angkatan?: number | null;
-            }[];
-            /**
-             * Format: date-time
-             * @example 2026-12-01T13:20:00+07:00
-             */
-            dibuat_pada: string;
-            /**
-             * Format: date-time
-             * @example null
-             */
-            diumumkan_pada?: string | null;
-        };
-        Rekap: {
-            kelompok_belum_ditugaskan: {
-                /** @example K-09 */
-                kode_kelompok: string;
-                /** @example Kelompok Sembilan */
-                nama_kelompok: string;
-                /** @example 4 */
-                jumlah_anggota: number;
-            }[];
-            proyek_tersedia: {
-                /** @example P-15 */
-                kode_proyek: string;
-                /** @example Dasbor Inventaris Gudang */
-                judul: string;
-                /** @example CV Contoh Logistik */
-                mitra: string;
-            }[];
-            /** @example 12 */
-            jumlah_penugasan_draf: number;
-        };
-        Riwayat: {
-            /**
-             * Format: int64
-             * @example 101
-             */
-            id_riwayat: number;
-            /**
-             * Format: int64
-             * @example 31
-             */
-            id_penugasan: number;
-            /**
-             * @example pindah
-             * @enum {string}
-             */
-            aksi: "tetapkan" | "pindah" | "batal" | "umumkan";
-            /** @example P-12 */
-            dari_kode_proyek?: string | null;
-            /** @example P-15 */
-            ke_kode_proyek?: string | null;
-            /** @example Permintaan koordinator setelah evaluasi minat. */
-            alasan?: string | null;
-            /**
-             * @description Identitas koordinator
-             * @example K-ADMIN-01
-             */
-            oleh: string;
-            /**
-             * Format: date-time
-             * @example 2026-12-03T08:45:00+07:00
+             * @example 2026-12-04T12:00:00+07:00
              */
             waktu: string;
         };
-    };
-    responses: {
-        /** @description Identitas atau kata sandi salah */
-        KredensialSalah: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "KREDENSIAL_SALAH",
-                 *         "pesan": "Identitas atau kata sandi salah.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
+        ErrorResponse: {
+            error: {
+                /** @example VALIDASI_GAGAL */
+                kode: string;
+                /** @example Data masukan tidak valid */
+                pesan: string;
+                detail?: {
+                    [key: string]: unknown;
+                };
             };
         };
-        /** @description Token tidak ada, tidak valid, atau kedaluwarsa. SAMAKAN DENGAN KAMUS (TOKEN_TIDAK_VALID atau TIDAK_TERAUTENTIKASI). */
-        TidakTerautentikasi: {
+        LoginRequest: {
+            /** @example KOOR01 */
+            identitas: string;
+            /** @example rahasia123 */
+            kata_sandi: string;
+        };
+        LoginResponse: {
+            token: string;
+            /** Format: date-time */
+            kedaluwarsa_pada: string;
+            pengguna: {
+                identitas: string;
+                nama: string;
+                email: string;
+                /** @enum {string} */
+                peran: "mahasiswa" | "dosen" | "mitra" | "koordinator";
+            };
+        };
+        UploadCSV: {
+            /** Format: binary */
+            file: string;
+        };
+        LaporanImpor: {
+            /** @example 42 */
+            diproses: number;
+            /** @example 40 */
+            berhasil: number;
+            gagal: {
+                /** @example 8 */
+                baris: number;
+                /** @example NRP harus 10 digit angka */
+                alasan: string;
+            }[];
+        };
+        ProyekRequest: {
+            judul: string;
+            deskripsi: string;
+            kebutuhan_tim?: string | null;
+            teknologi?: string[];
+        };
+        ModerasiRequest: {
+            /** @enum {string} */
+            keputusan: "terbitkan" | "tolak";
+            alasan_penolakan?: string | null;
+        };
+        ProyekV1: {
+            kode_proyek: string;
+            kode_mitra: string;
+            mitra: string;
+            judul: string;
+            deskripsi: string;
+            kebutuhan_tim?: string | null;
+            teknologi: string[];
+            status: string;
+            /** @enum {integer} */
+            sisa_kuota: 0 | 1;
+            alasan_penolakan?: string | null;
+            /** Format: date-time */
+            dibuat_pada: string;
+        };
+        ProyekV2: {
+            kode_proyek: string;
+            mitra: {
+                kode_mitra: string;
+                nama: string;
+            };
+            judul: string;
+            deskripsi: string;
+            kebutuhan_tim?: string | null;
+            teknologi: string[];
+            status: string;
+            tersedia: boolean;
+            alasan_penolakan?: string | null;
+            /** Format: date-time */
+            dibuat_pada: string;
+        };
+        DaftarProyekV1: {
+            data: components["schemas"]["ProyekV1"][];
+            halaman: number;
+            per_halaman: number;
+            total: number;
+        };
+        DaftarProyekV2: {
+            data: components["schemas"]["ProyekV2"][];
+            halaman: number;
+            per_halaman: number;
+            total: number;
+        };
+        RekapResponse: {
+            kelompok_belum_ditugaskan: {
+                kode_kelompok: string;
+                nama_kelompok: string;
+                pembimbing?: string | null;
+            }[];
+            proyek_tersedia: {
+                kode_proyek: string;
+                judul: string;
+                kode_mitra: string;
+            }[];
+        };
+        BuatPenugasanRequest: {
+            kode_kelompok: string;
+            kode_proyek: string;
+        };
+        PindahPenugasanRequest: {
+            ke_kode_proyek: string;
+            alasan: string;
+        };
+        BatalPenugasanRequest: {
+            alasan: string;
+        };
+        PenugasanItem: {
+            /** Format: int64 */
+            id_penugasan: number;
+            kode_kelompok: string;
+            nama_kelompok: string;
+            pembimbing?: string | null;
+            kode_proyek: string;
+            judul_proyek: string;
+            kode_mitra?: string | null;
+            nama_mitra?: string | null;
+            status: string;
+            alasan?: string | null;
+            /** Format: date-time */
+            dibuat_pada: string;
+            /** Format: date-time */
+            diumumkan_pada?: string | null;
+            anggota?: {
+                nrp?: string;
+                nama: string;
+                angkatan?: number | null;
+                peran_tim?: string | null;
+            }[];
+        };
+        DaftarPenugasan: {
+            data: components["schemas"]["PenugasanItem"][];
+            halaman: number;
+            per_halaman: number;
+            total: number;
+        };
+        PenugasanMassalResponse: {
+            jumlah_dibuat: number;
+            penugasan: components["schemas"]["PenugasanItem"][];
+        };
+        UmumkanResponse: {
+            jumlah_diumumkan: number;
+            /** Format: date-time */
+            diumumkan_pada: string;
+        };
+        DaftarRiwayatPenugasan: {
+            data: {
+                /** Format: int64 */
+                id_riwayat: number;
+                /** Format: int64 */
+                id_penugasan: number;
+                aksi: string;
+                dari_kode_proyek?: string | null;
+                ke_kode_proyek?: string | null;
+                alasan?: string | null;
+                oleh: string;
+                /** Format: date-time */
+                waktu: string;
+            }[];
+        };
+    };
+    responses: {
+        /** @description Format JSON rusak atau tipe data salah */
+        Error400: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "TOKEN_TIDAK_VALID",
-                 *         "pesan": "Sesi berakhir, silakan masuk lagi.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
+                "application/json": components["schemas"]["ErrorResponse"];
+            };
+        };
+        /** @description Belum login atau token tidak valid */
+        Error401: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
         /** @description Peran atau kepemilikan tidak sesuai */
-        Dilarang: {
+        Error403: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "DILARANG",
-                 *         "pesan": "Anda tidak berhak mengakses sumber daya ini.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Data tidak ada */
-        TidakDitemukan: {
+        /** @description Data tidak ditemukan */
+        Error404: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "TIDAK_DITEMUKAN",
-                 *         "pesan": "Proyek tidak ditemukan.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Isi melanggar aturan validasi; detail per field, atau per baris untuk CSV */
-        ValidasiGagal: {
+        /** @description Konflik data (KUOTA_HABIS, KELOMPOK_SUDAH_DITUGASKAN, PROYEK_BELUM_TERBIT, STATUS_TIDAK_VALID, TIDAK_ADA_PENUGASAN) */
+        Error409: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                "application/json": components["schemas"]["Galat"];
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Terlalu banyak percobaan login gagal (5 kali per 15 menit per identitas) */
-        TerlaluBanyakPercobaan: {
+        /** @description Data tidak lolos validasi */
+        Error422: {
             headers: {
-                /** @description Detik sampai boleh mencoba lagi */
-                "Retry-After"?: number;
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "TERLALU_BANYAK_PERCOBAAN",
-                 *         "pesan": "Terlalu banyak percobaan. Coba lagi nanti.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
-        /** @description Status proyek atau penugasan tidak mengizinkan aksi ini */
-        StatusTidakValid: {
+        /** @description Terlalu banyak percobaan login */
+        Error429: {
             headers: {
                 [name: string]: unknown;
             };
             content: {
-                /**
-                 * @example {
-                 *       "error": {
-                 *         "kode": "STATUS_TIDAK_VALID",
-                 *         "pesan": "Proyek berstatus terbit tidak dapat diubah.",
-                 *         "detail": []
-                 *       }
-                 *     }
-                 */
-                "application/json": components["schemas"]["Galat"];
-            };
-        };
-        /** @description KUOTA_HABIS, KELOMPOK_SUDAH_DITUGASKAN, PROYEK_BELUM_TERBIT, atau STATUS_TIDAK_VALID */
-        KonflikPenugasan: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": components["schemas"]["Galat"];
-            };
-        };
-        /** @description Seluruh baris diproses */
-        ImporBerhasil: {
-            headers: {
-                [name: string]: unknown;
-            };
-            content: {
-                "application/json": {
-                    /** @example 52 */
-                    diproses: number;
-                    /** @example 50 */
-                    dibuat: number;
-                    /** @example 2 */
-                    diperbarui: number;
-                };
+                "application/json": components["schemas"]["ErrorResponse"];
             };
         };
     };
-    parameters: {
-        KodeProyekPath: string;
-        IdPenugasanPath: number;
-        /** @description Boleh diulang (teknologi=go&teknologi=react); proyek harus memuat semua label. */
-        Teknologi: string[];
-        KodeMitra: string;
-        /** @description Kata kunci pada judul dan deskripsi. */
-        Q: string;
-        Urut: "terbaru" | "judul";
-        /** @description Hanya untuk koordinator; peran lain diabaikan atau 422 (putuskan PIC kontrak). */
-        StatusProyek: components["schemas"]["StatusProyek"];
-        /** @description SAMAKAN DENGAN KAMUS. */
-        Halaman: number;
-        /** @description SAMAKAN DENGAN KAMUS. */
-        PerHalaman: number;
-    };
-    requestBodies: {
-        BerkasCsv: {
-            content: {
-                "multipart/form-data": {
-                    /**
-                     * Format: binary
-                     * @description CSV UTF-8 dengan baris header, maksimal 1 MB.
-                     */
-                    berkas: string;
-                };
-            };
-        };
-    };
+    parameters: never;
+    requestBodies: never;
     headers: never;
     pathItems: never;
 }

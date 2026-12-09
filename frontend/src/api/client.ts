@@ -1,27 +1,38 @@
-import type { components } from './schema'
 import { buildUrl, type Query } from './url'
 
-export type GalatDetail = NonNullable<components['schemas']['Galat']['error']['detail']>[number]
+/** Detail galat sesuai kontrak: peta field -> pesan; CSV massal 422 memakai baris_gagal[{baris, alasan}]. */
+export type GalatDetail = Record<string, unknown>
+export interface BarisGagal {
+  baris: number
+  alasan: string
+}
 
 /** Galat dari server atau jaringan. status 0 = tidak ada respons (jaringan putus). */
 export class ApiError extends Error {
   readonly status: number
   readonly kode: string
   readonly pesan: string
-  readonly detail: GalatDetail[]
+  readonly detail: GalatDetail
   /** Detik, dari header Retry-After (dipakai untuk 429). */
   readonly retryAfter?: number
 
-  constructor(init: { status: number; kode: string; pesan: string; detail?: GalatDetail[]; retryAfter?: number }) {
+  constructor(init: { status: number; kode: string; pesan: string; detail?: GalatDetail; retryAfter?: number }) {
     super(init.pesan)
     this.name = 'ApiError'
     this.status = init.status
     this.kode = init.kode
     this.pesan = init.pesan
-    this.detail = init.detail ?? []
+    this.detail = init.detail ?? {}
     this.retryAfter = init.retryAfter
   }
 }
+
+/** Pesan galat untuk satu field (detail[field] bila berupa teks). */
+export const pesanField = (g: ApiError, field: string): string | undefined =>
+  typeof g.detail[field] === 'string' ? g.detail[field] : undefined
+
+export const barisGagal = (g: ApiError): BarisGagal[] =>
+  Array.isArray(g.detail.baris_gagal) ? (g.detail.baris_gagal as BarisGagal[]) : []
 
 export const KODE_JARINGAN = 'JARINGAN'
 
@@ -64,13 +75,13 @@ export interface RequestOptions {
 async function toApiError(res: Response): Promise<ApiError> {
   let kode = res.status >= 500 ? 'GALAT_SERVER' : 'GALAT_TAK_DIKENAL'
   let pesan = res.status >= 500 ? 'Terjadi kesalahan pada server.' : 'Permintaan ditolak.'
-  let detail: GalatDetail[] = []
+  let detail: GalatDetail = {}
   try {
-    const j = (await res.json()) as Partial<components['schemas']['Galat']>
+    const j = (await res.json()) as { error?: { kode?: string; pesan?: string; detail?: GalatDetail } }
     if (j.error) {
       kode = j.error.kode ?? kode
       pesan = j.error.pesan ?? pesan
-      detail = j.error.detail ?? []
+      detail = j.error.detail ?? {}
     }
   } catch {
     /* badan bukan JSON: pakai nilai bawaan */

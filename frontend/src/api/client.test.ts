@@ -35,7 +35,7 @@ describe('request', () => {
     server.use(
       http.get(`${API}/proyek`, () =>
         HttpResponse.json(
-          { error: { kode: 'TOKEN_TIDAK_VALID', pesan: 'Sesi berakhir.', detail: [] } },
+          { error: { kode: 'TOKEN_TIDAK_VALID', pesan: 'Sesi berakhir.', detail: {} } },
           { status: 401 },
         ),
       ),
@@ -54,7 +54,7 @@ describe('request', () => {
       http.post(`${API}/auth/login`, ({ request: r }) => {
         auth = r.headers.get('Authorization')
         return HttpResponse.json(
-          { error: { kode: 'KREDENSIAL_SALAH', pesan: 'Salah.', detail: [] } },
+          { error: { kode: 'KREDENSIAL_SALAH', pesan: 'Salah.', detail: {} } },
           { status: 401 },
         )
       }),
@@ -68,17 +68,17 @@ describe('request', () => {
     server.use(
       http.get(`${API}/proyek`, () =>
         HttpResponse.json(
-          { error: { kode: 'VALIDASI_GAGAL', pesan: 'Data tidak valid.', detail: [{ field: 'judul', pesan: 'Terlalu pendek' }] } },
+          { error: { kode: 'VALIDASI_GAGAL', pesan: 'Data tidak valid.', detail: { judul: 'Terlalu pendek' } } },
           { status: 422 },
         ),
       ),
     )
-    await expect(daftarProyek()).rejects.toMatchObject({ status: 422, detail: [{ field: 'judul' }] })
+    await expect(daftarProyek()).rejects.toMatchObject({ status: 422, detail: { judul: 'Terlalu pendek' } })
 
     server.use(
       http.get(`${API}/proyek`, () =>
         HttpResponse.json(
-          { error: { kode: 'TERLALU_BANYAK_PERCOBAAN', pesan: 'Tunggu.', detail: [] } },
+          { error: { kode: 'TERLALU_BANYAK_PERCOBAAN', pesan: 'Tunggu.', detail: {} } },
           { status: 429, headers: { 'Retry-After': '30' } },
         ),
       ),

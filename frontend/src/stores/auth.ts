@@ -1,13 +1,8 @@
 import { useSyncExternalStore } from 'react'
 import { configureClient } from '../api/client'
-import type { LoginHasil, Peran } from '../api/tipe'
+import type { LoginHasil } from '../api/tipe'
 
-export interface Pengguna {
-  id_pengguna: number
-  identitas: string
-  nama: string
-  peran: Peran
-}
+export type Pengguna = LoginHasil['pengguna']
 
 interface AuthData {
   token: string | null

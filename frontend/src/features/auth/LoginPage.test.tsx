@@ -11,7 +11,7 @@ import { server } from '../../test/server'
 const hasilLogin = {
   token: 'tok',
   kedaluwarsa_pada: '2099-01-01T00:00:00Z',
-  pengguna: { id_pengguna: 1, identitas: 'K-1', nama: 'Koordinator Uji', peran: 'koordinator' },
+  pengguna: { email: 'uji@myif.id', identitas: 'K-1', nama: 'Koordinator Uji', peran: 'koordinator' },
 }
 
 function tampil(awal = '/login') {
@@ -45,7 +45,7 @@ describe('login', () => {
   it('401: pesan di atas formulir dan kata sandi dikosongkan', async () => {
     server.use(
       http.post(`${API}/auth/login`, () =>
-        HttpResponse.json({ error: { kode: 'KREDENSIAL_SALAH', pesan: 'x', detail: [] } }, { status: 401 }),
+        HttpResponse.json({ error: { kode: 'KREDENSIAL_SALAH', pesan: 'x', detail: {} } }, { status: 401 }),
       ),
     )
     tampil()
@@ -59,7 +59,7 @@ describe('login', () => {
     server.use(
       http.post(`${API}/auth/login`, () =>
         HttpResponse.json(
-          { error: { kode: 'TERLALU_BANYAK_PERCOBAAN', pesan: 'x', detail: [] } },
+          { error: { kode: 'TERLALU_BANYAK_PERCOBAAN', pesan: 'x', detail: {} } },
           { status: 429, headers: { 'Retry-After': '30' } },
         ),
       ),
@@ -92,7 +92,7 @@ describe('rute terlindungi', () => {
     useAuth.setState({
       token: 't',
       exp: Date.now() + 1e6,
-      pengguna: { id_pengguna: 2, identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
+      pengguna: { email: 'uji@myif.id', identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
     })
     tampil('/penugasan')
     expect(screen.getByText('Anda tidak berhak membuka halaman ini.')).toBeInTheDocument()
@@ -102,7 +102,7 @@ describe('rute terlindungi', () => {
     useAuth.setState({
       token: 't',
       exp: Date.now() + 1e6,
-      pengguna: { id_pengguna: 2, identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
+      pengguna: { email: 'uji@myif.id', identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
     })
     tampil('/tidak-ada')
     expect(screen.getByRole('heading', { name: 'Tidak ditemukan' })).toBeInTheDocument()

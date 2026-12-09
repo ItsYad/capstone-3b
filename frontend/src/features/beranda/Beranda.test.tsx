@@ -12,7 +12,7 @@ beforeEach(() => {
   useAuth.setState({
     token: 't',
     exp: Date.now() + 1e6,
-    pengguna: { id_pengguna: 3, identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' },
+    pengguna: { email: 'uji@myif.id', identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' },
   })
 })
 

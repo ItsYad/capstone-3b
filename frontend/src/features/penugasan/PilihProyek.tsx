@@ -24,7 +24,7 @@ export function PilihProyek({ label, sembunyikanLabel, proyek, value, onChange, 
         <option value="">Pilih proyek</option>
         {proyek.map((p) => (
           <option key={p.kode_proyek} value={p.kode_proyek}>
-            {p.kode_proyek} - {p.judul} ({p.mitra})
+            {p.kode_proyek} - {p.judul} ({p.kode_mitra})
           </option>
         ))}
       </select>

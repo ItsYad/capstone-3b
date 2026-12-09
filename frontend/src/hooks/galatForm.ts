@@ -1,5 +1,5 @@
 import type { FieldValues, Path, UseFormSetError, UseFormSetFocus } from 'react-hook-form'
-import type { ApiError } from '../api/client'
+import { pesanField, type ApiError } from '../api/client'
 
 /**
  * Petakan detail galat 422 ke field RHF lewat setError dan fokuskan field salah pertama.
@@ -12,10 +12,10 @@ export function petakanGalatKeField<T extends FieldValues>(
   setFocus: UseFormSetFocus<T>,
 ): boolean {
   let pertama: Path<T> | undefined
-  for (const d of galat.detail) {
-    const f = field.find((x) => x === d.field)
-    if (!f) continue
-    setError(f, { type: 'server', message: d.pesan ?? galat.pesan })
+  for (const f of field) {
+    const pesan = pesanField(galat, f)
+    if (!pesan) continue
+    setError(f, { type: 'server', message: pesan })
     pertama ??= f
   }
   if (pertama) setFocus(pertama)

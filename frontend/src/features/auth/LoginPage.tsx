@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { login } from '../../api/auth'
-import type { ApiError } from '../../api/client'
+import { pesanField, type ApiError } from '../../api/client'
 import { Isian } from '../../components/Field'
 import { Banner } from '../../components/Keadaan'
 import { pesanGalat } from '../../components/pesanGalat'
@@ -38,12 +38,10 @@ export default function LoginPage() {
       } else if (g.status === 429) {
         setSisa(g.retryAfter ?? 60)
         setPesanForm('Terlalu banyak percobaan')
-      } else if (g.status === 422 && g.detail.some((d) => d.field === 'identitas' || d.field === 'kata_sandi')) {
+      } else if (g.status === 422 && (pesanField(g, 'identitas') || pesanField(g, 'kata_sandi'))) {
         // galat validasi server ditampilkan di field yang bersangkutan
-        for (const d of g.detail) {
-          if (d.field === 'identitas') setGalatIdentitas(d.pesan ?? g.pesan)
-          if (d.field === 'kata_sandi') setGalatSandi(d.pesan ?? g.pesan)
-        }
+        setGalatIdentitas(pesanField(g, 'identitas'))
+        setGalatSandi(pesanField(g, 'kata_sandi'))
       } else {
         setPesanForm(pesanGalat(g))
       }

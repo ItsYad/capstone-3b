@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import { barisGagal } from '../../api/client'
 import { unggahPenugasanMassal } from '../../api/penugasan'
 import { LaporanBaris } from '../../components/LaporanBaris'
 import { Banner } from '../../components/Keadaan'
@@ -18,7 +19,7 @@ export default function MassalPage() {
     reset()
     const h = await jalankan(berkas)
     if (h) {
-      setDibuat(h.dibuat)
+      setDibuat(h.jumlah_dibuat)
       setBerkas(null)
     }
   }
@@ -47,8 +48,8 @@ export default function MassalPage() {
           {dibuat} penugasan dibuat sebagai draf. <Link to="/penugasan" className="underline">Lihat penugasan</Link>
         </Banner>
       )}
-      {error?.status === 422 && <LaporanBaris galat={error} />}
-      {error && error.status !== 422 && <Banner>{pesanGalat(error)}</Banner>}
+      {error && barisGagal(error).length > 0 && <LaporanBaris pesan={error.pesan} baris={barisGagal(error)} />}
+      {error && barisGagal(error).length === 0 && <Banner>{pesanGalat(error)}</Banner>}
     </section>
   )
 }

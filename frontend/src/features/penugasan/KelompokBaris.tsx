@@ -27,7 +27,7 @@ export function KelompokBaris({ kelompok, proyek, pilihan, pesan, proses, onPili
   return (
     <li className="flex flex-col gap-2 rounded-lg border border-garis bg-white p-3">
       <p className="text-base">
-        <strong>{kode_kelompok}</strong> {kelompok.nama_kelompok} ({kelompok.jumlah_anggota} anggota)
+        <strong>{kode_kelompok}</strong> {kelompok.nama_kelompok} (pembimbing: {kelompok.pembimbing ?? '-'})
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <div className="min-w-0 flex-1 basis-60">

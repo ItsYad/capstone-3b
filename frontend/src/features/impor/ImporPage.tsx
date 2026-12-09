@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { impor, type JenisImpor } from '../../api/impor'
+import type { HasilImpor } from '../../api/tipe'
 import { LaporanBaris } from '../../components/LaporanBaris'
 import { Banner } from '../../components/Keadaan'
 import { PilihBerkas } from '../../components/PilihBerkas'
@@ -16,7 +17,7 @@ const jenisImpor: { jenis: JenisImpor; label: string; kolom: string }[] = [
 export default function ImporPage() {
   const [jenis, setJenis] = useState<JenisImpor>('pengguna')
   const [berkas, setBerkas] = useState<File | null>(null)
-  const [hasil, setHasil] = useState<{ diproses: number; dibuat: number; diperbarui: number } | null>(null)
+  const [hasil, setHasil] = useState<HasilImpor | null>(null)
   const { jalankan, loading, error, reset } = useMutation(impor)
   const aktif = jenisImpor.find((j) => j.jenis === jenis)!
 
@@ -52,7 +53,7 @@ export default function ImporPage() {
           ))}
         </select>
       </label>
-      <p className="text-base text-teks-redup">Satu baris salah menggagalkan seluruh impor. Impor idempoten: baris yang sudah ada diperbarui, bukan digandakan.</p>
+      <p className="text-base text-teks-redup">Baris yang gagal dilaporkan per baris dan tidak menghentikan baris lain. Impor idempoten: data yang sudah ada tidak digandakan.</p>
       <PilihBerkas
         label="Berkas CSV"
         bantuan={`Kolom: ${aktif.kolom}. Maksimal 1 MB.`}
@@ -63,13 +64,19 @@ export default function ImporPage() {
         proses={loading}
         onKirim={() => void kirim()}
       />
-      {hasil && (
+      {hasil && hasil.gagal.length === 0 && (
         <Banner info>
-          {hasil.diproses} baris diproses: {hasil.dibuat} dibuat, {hasil.diperbarui} diperbarui.
+          Impor {aktif.label.toLowerCase()} berhasil: {hasil.berhasil} dari {hasil.diproses} baris
         </Banner>
       )}
-      {error?.status === 422 && <LaporanBaris galat={error} />}
-      {error && error.status !== 422 && <Banner>{pesanGalat(error)}</Banner>}
+      {/* Status 200 bisa memuat baris gagal: laporan parsial, bukan galat. */}
+      {hasil && hasil.gagal.length > 0 && (
+        <LaporanBaris
+          pesan={`Impor ${aktif.label.toLowerCase()}: ${hasil.berhasil} dari ${hasil.diproses} baris berhasil, ${hasil.gagal.length} gagal.`}
+          baris={hasil.gagal}
+        />
+      )}
+      {error && <Banner>{pesanGalat(error)}</Banner>}
     </section>
   )
 }

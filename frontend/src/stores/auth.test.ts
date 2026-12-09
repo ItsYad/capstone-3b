@@ -5,7 +5,7 @@ import { pasangKlienAuth, useAuth } from './auth'
 const hasil = (kedaluwarsa_pada: string) => ({
   token: 'tok',
   kedaluwarsa_pada,
-  pengguna: { id_pengguna: 1, identitas: 'K-1', nama: 'Koor', peran: 'koordinator' as const },
+  pengguna: { email: 'uji@myif.id', identitas: 'K-1', nama: 'Koor', peran: 'koordinator' as const },
 })
 
 beforeEach(() => {

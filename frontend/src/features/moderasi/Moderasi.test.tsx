@@ -10,7 +10,7 @@ import { server } from '../../test/server'
 
 const proyek = { kode_proyek: 'P-1', kode_mitra: 'M-1', mitra: 'PT Uji', judul: 'Judul Uji', deskripsi: 'x'.repeat(30), teknologi: ['go'], status: 'diajukan', sisa_kuota: 0, dibuat_pada: '2026-11-25T10:15:00+07:00' }
 const daftar = (data: unknown[]) => ({ halaman: 1, per_halaman: 20, total: data.length, data })
-const galat = (kode: string, pesan: string, status: number, detail: unknown[] = []) => HttpResponse.json({ error: { kode, pesan, detail } }, { status })
+const galat = (kode: string, pesan: string, status: number, detail: Record<string, unknown> = {}) => HttpResponse.json({ error: { kode, pesan, detail } }, { status })
 
 function tampil() {
   render(<RouterProvider router={createMemoryRouter(rute, { initialEntries: ['/moderasi'] })} />)
@@ -18,7 +18,7 @@ function tampil() {
 
 beforeEach(() => {
   pasangKlienAuth()
-  useAuth.setState({ token: 't', exp: Date.now() + 1e6, pengguna: { id_pengguna: 1, identitas: 'K-1', nama: 'Koor', peran: 'koordinator' } })
+  useAuth.setState({ token: 't', exp: Date.now() + 1e6, pengguna: { email: 'uji@myif.id', identitas: 'K-1', nama: 'Koor', peran: 'koordinator' } })
 })
 
 describe('moderasi', () => {

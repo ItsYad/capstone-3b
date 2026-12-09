@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { createMemoryRouter, RouterProvider } from 'react-router-dom'
@@ -11,7 +11,7 @@ import { server } from '../test/server'
 
 function masukSebagai(peran: Peran) {
   pasangKlienAuth()
-  useAuth.setState({ token: 't', exp: Date.now() + 1e6, pengguna: { id_pengguna: 1, identitas: 'X', nama: 'Uji', peran } })
+  useAuth.setState({ token: 't', exp: Date.now() + 1e6, pengguna: { email: 'uji@myif.id', identitas: 'X', nama: 'Uji', peran } })
 }
 const tampil = (awal: string) => render(<RouterProvider router={createMemoryRouter(rute, { initialEntries: [awal] })} />)
 
@@ -20,11 +20,11 @@ beforeEach(() => sessionStorage.clear())
 describe('riwayat', () => {
   beforeEach(() => masukSebagai('koordinator'))
 
-  it('menampilkan waktu dalam WIB dan memfilter lewat kode_kelompok', async () => {
-    let kelompok: string | null = ''
+  it('menampilkan waktu dalam WIB dan meminta halaman 1 tanpa filter', async () => {
+    let query = ''
     server.use(
       http.get(`${API}/penugasan/riwayat`, ({ request }) => {
-        kelompok = new URL(request.url).searchParams.get('kode_kelompok')
+        query = new URL(request.url).search
         return HttpResponse.json({ halaman: 1, per_halaman: 20, total: 1, data: [
           { id_riwayat: 1, id_penugasan: 7, aksi: 'pindah', dari_kode_proyek: 'P-1', ke_kode_proyek: 'P-2', alasan: 'bentrok jadwal', oleh: 'K-1', waktu: '2026-12-02T02:00:00Z' },
         ] })
@@ -33,8 +33,8 @@ describe('riwayat', () => {
     tampil('/riwayat')
     expect(await screen.findByText(/09\.00 WIB|09:00 WIB/)).toBeInTheDocument() // 02:00Z = 09:00 WIB
     expect(screen.getByText('Alasan: bentrok jadwal')).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText('Kode kelompok'), 'K-3')
-    await waitFor(() => expect(kelompok).toBe('K-3'))
+    expect(query).toBe('?halaman=1&per_halaman=20')
+    expect(screen.queryByLabelText('Kode kelompok')).not.toBeInTheDocument()
   })
 })
 
@@ -75,12 +75,14 @@ describe('rekap', () => {
     URL.createObjectURL = buat
     URL.revokeObjectURL = vi.fn()
     server.use(
-      http.get(`${API}/rekap`, () => HttpResponse.json({ kelompok_belum_ditugaskan: [{ kode_kelompok: 'K-1', nama_kelompok: 'Satu', jumlah_anggota: 4 }], proyek_tersedia: [], jumlah_penugasan_draf: 5 })),
+      http.get(`${API}/rekap`, () => HttpResponse.json({ kelompok_belum_ditugaskan: [{ kode_kelompok: 'K-1', nama_kelompok: 'Satu', pembimbing: 'Dosen A' }], proyek_tersedia: [{ kode_proyek: 'P-1', judul: 'Proyek', kode_mitra: 'M-1' }] })),
+      http.get(`${API}/penugasan`, () => HttpResponse.json({ halaman: 1, per_halaman: 1, total: 5, data: [] })),
       http.get(`${API}/penugasan/ekspor`, () => new HttpResponse('kode_kelompok,kode_proyek\nK-1,P-1\n', { headers: { 'Content-Type': 'text/csv' } })),
     )
     tampil('/rekap')
     expect(await screen.findByText(/K-1 - Satu/)).toBeInTheDocument()
-    expect(screen.getByText('Tidak ada proyek tersedia.')).toBeInTheDocument()
+    expect(screen.getByText('P-1 - Proyek (M-1)')).toBeInTheDocument()
+    expect(screen.getByText('5')).toBeInTheDocument() // jumlah penugasan draf dari total
     await userEvent.click(screen.getByRole('button', { name: 'Ekspor CSV penugasan' }))
     expect(await screen.findByText('Berkas penugasan.csv diunduh.')).toBeInTheDocument()
     expect(buat).toHaveBeenCalled()

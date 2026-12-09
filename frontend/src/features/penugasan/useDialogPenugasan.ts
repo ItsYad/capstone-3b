@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { batalkan, pindahkan } from '../../api/penugasan'
-import type { ApiError } from '../../api/client'
+import { pesanField, type ApiError } from '../../api/client'
 import type { Penugasan } from '../../api/tipe'
 import { pesanGalat } from '../../components/pesanGalat'
 import { useMutation } from '../../hooks/useMutation'
@@ -17,7 +17,7 @@ export function useDialogPenugasan(muatUlang: () => void) {
   const pindahM = useMutation(
     async (id: number, proyek: string, alasan: string) => {
       try {
-        return await pindahkan(id, { kode_proyek_tujuan: proyek, alasan })
+        return await pindahkan(id, { ke_kode_proyek: proyek, alasan })
       } finally {
         muatUlang()
       }
@@ -65,6 +65,6 @@ export function useDialogPenugasan(muatUlang: () => void) {
     memindah: pindahM.loading,
     membatalkan: batalM.loading,
     galat: galat && galat.status !== 422 ? (tindakanGalat(galat)?.pesan ?? pesanGalat(galat)) : undefined,
-    galatAlasan: galat?.status === 422 ? (galat.detail.find((d) => d.field === 'alasan')?.pesan ?? galat.pesan) : undefined,
+    galatAlasan: galat?.status === 422 ? (pesanField(galat, 'alasan') ?? galat.pesan) : undefined,
   }
 }

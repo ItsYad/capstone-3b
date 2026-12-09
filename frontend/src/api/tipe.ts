@@ -1,21 +1,31 @@
-// Alias nama dari skema kontrak (src/api/schema.d.ts). Nama field tidak diubah.
+// Alias nama dari skema kontrak resmi (src/api/schema.d.ts). Nama field tidak diubah.
 import type { components } from './schema'
 
 type S = components['schemas']
 
-export type Peran = S['Peran']
-export type StatusProyek = S['StatusProyek']
-export type StatusPenugasan = S['StatusPenugasan']
-export type LoginHasil = S['LoginHasil']
-export type Proyek = S['Proyek']
-export type ProyekInput = S['ProyekInput']
-export type ModerasiInput = S['ModerasiInput']
-export type Penugasan = S['Penugasan']
-export type Rekap = S['Rekap']
-export type Riwayat = S['Riwayat']
-export type MetaPaginasi = S['MetaPaginasi']
+// Kontrak hanya menyebut status sebagai string, jadi union ini kita definisikan sendiri (UI-SPEC).
+export type Peran = 'mahasiswa' | 'dosen' | 'mitra' | 'koordinator'
+export type StatusProyek = 'draf' | 'diajukan' | 'terbit' | 'ditolak' | 'penuh' | 'ditutup'
+export type StatusPenugasan = 'draf' | 'diumumkan' | 'dibatalkan'
 
-export type Daftar<T> = MetaPaginasi & { data: T[] }
+export type LoginHasil = S['LoginResponse']
+export type Proyek = Omit<S['ProyekV1'], 'status'> & { status: StatusProyek }
+export type ProyekInput = S['ProyekRequest']
+export type ModerasiInput = S['ModerasiRequest']
+export type Penugasan = Omit<S['PenugasanItem'], 'status'> & { status: StatusPenugasan }
+export type Rekap = S['RekapResponse']
+export type DaftarRiwayat = S['DaftarRiwayatPenugasan']
+export type Riwayat = DaftarRiwayat['data'][number]
+export type HasilImpor = S['LaporanImpor']
+export type HasilMassal = S['PenugasanMassalResponse']
+export type HasilUmumkan = S['UmumkanResponse']
+
+export interface Daftar<T> {
+  data: T[]
+  halaman: number
+  per_halaman: number
+  total: number
+}
 export interface Halaman {
   halaman?: number
   per_halaman?: number

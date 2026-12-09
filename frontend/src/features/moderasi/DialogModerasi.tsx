@@ -1,4 +1,4 @@
-import type { ApiError } from '../../api/client'
+import { pesanField, type ApiError } from '../../api/client'
 import { DialogAlasan } from '../../components/DialogAlasan'
 import { DialogKonfirmasi } from '../../components/DialogKonfirmasi'
 import { Banner } from '../../components/Keadaan'
@@ -15,7 +15,7 @@ interface Props {
 
 /** Dialog tolak (alasan wajib) dan dialog konfirmasi tutup proyek. */
 export function DialogModerasi({ aksi, galat, proses, onJalankan, onBatal }: Props) {
-  const galatAlasan = galat?.status === 422 ? (galat.detail.find((x) => x.field === 'alasan_penolakan')?.pesan ?? galat.pesan) : undefined
+  const galatAlasan = galat?.status === 422 ? (pesanField(galat, 'alasan_penolakan') ?? galat.pesan) : undefined
   return (
     <>
       <DialogAlasan

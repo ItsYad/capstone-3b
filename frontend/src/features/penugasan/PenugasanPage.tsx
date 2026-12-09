@@ -3,6 +3,7 @@ import { daftarPenugasan } from '../../api/penugasan'
 import { ambilRekap } from '../../api/rekap'
 import { Hasil } from '../../components/Halaman'
 import { useFetch } from '../../hooks/useFetch'
+import { useJumlahDraf } from '../../hooks/useJumlahDraf'
 import { useQueryParams } from '../../hooks/useQueryParams'
 import { DaftarPenugasan } from './DaftarPenugasan'
 import { DialogPenugasan } from './DialogPenugasan'
@@ -16,10 +17,12 @@ export default function PenugasanPage() {
   const { bacaAngka, ubah } = useQueryParams()
   const halaman = bacaAngka('halaman', 1)
   const rekap = useFetch((s) => ambilRekap(s), [])
+  const draf = useJumlahDraf()
   const daftar = useFetch((s) => daftarPenugasan({ halaman, per_halaman: 20 }, s), [halaman])
 
   const muatUlang = () => {
     rekap.reload()
+    draf.reload()
     daftar.reload()
   }
   const tugaskan = useTugaskan(muatUlang)
@@ -39,7 +42,7 @@ export default function PenugasanPage() {
         {(r) => (
           <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
             <KelompokDaftar rekap={r} aksi={tugaskan} />
-            <KartuUmumkan draf={r.jumlah_penugasan_draf} aksi={umumkan} />
+            <KartuUmumkan draf={draf.data ?? 0} aksi={umumkan} />
           </div>
         )}
       </Hasil>

@@ -32,7 +32,7 @@ beforeEach(() => {
   useAuth.setState({
     token: 't',
     exp: Date.now() + 1e6,
-    pengguna: { id_pengguna: 2, identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
+    pengguna: { email: 'uji@myif.id', identitas: '1', nama: 'Mhs', peran: 'mahasiswa' },
   })
 })
 
@@ -86,7 +86,7 @@ describe('katalog', () => {
   it('403 dari server: halaman tidak berhak menggantikan isi', async () => {
     server.use(
       http.get(`${API}/proyek`, () =>
-        HttpResponse.json({ error: { kode: 'DILARANG', pesan: 'x', detail: [] } }, { status: 403 }),
+        HttpResponse.json({ error: { kode: 'DILARANG', pesan: 'x', detail: {} } }, { status: 403 }),
       ),
     )
     tampil('/katalog')
@@ -98,7 +98,7 @@ describe('detail proyek', () => {
   it('404: pesan proyek tidak ditemukan dengan tautan kembali', async () => {
     server.use(
       http.get(`${API}/proyek/P-9`, () =>
-        HttpResponse.json({ error: { kode: 'TIDAK_DITEMUKAN', pesan: 'x', detail: [] } }, { status: 404 }),
+        HttpResponse.json({ error: { kode: 'TIDAK_DITEMUKAN', pesan: 'x', detail: {} } }, { status: 404 }),
       ),
     )
     tampil('/katalog/P-9')

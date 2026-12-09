@@ -8,7 +8,7 @@ import { pasangKlienAuth, useAuth } from '../../stores/auth'
 import { API } from '../../test/handlers'
 import { server } from '../../test/server'
 
-const mitra = { id_pengguna: 3, identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' as const }
+const mitra = { email: 'uji@myif.id', identitas: 'M-1', nama: 'Mitra Uji', peran: 'mitra' as const }
 const proyek = { kode_proyek: 'P-1', kode_mitra: 'M-1', mitra: 'PT Uji', judul: 'Judul Uji', deskripsi: 'x'.repeat(30), teknologi: ['go'], status: 'draf', sisa_kuota: 0, dibuat_pada: '2026-11-25T10:15:00+07:00' }
 
 const tampil = (awal: string) => render(<RouterProvider router={createMemoryRouter(rute, { initialEntries: [awal] })} />)
@@ -35,7 +35,7 @@ describe('proyek saya', () => {
     server.use(
       http.get(`${API}/proyek`, () => { gets++; return HttpResponse.json({ halaman: 1, per_halaman: 20, total: 1, data: [proyek] }) }),
       http.post(`${API}/proyek/P-1/ajukan`, () =>
-        HttpResponse.json({ error: { kode: 'STATUS_TIDAK_VALID', pesan: 'Status proyek sudah berubah.', detail: [] } }, { status: 409 }),
+        HttpResponse.json({ error: { kode: 'STATUS_TIDAK_VALID', pesan: 'Status proyek sudah berubah.', detail: {} } }, { status: 409 }),
       ),
     )
     tampil('/proyek-saya')

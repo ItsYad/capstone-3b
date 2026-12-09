@@ -46,7 +46,7 @@ describe('useFetch', () => {
       http.get(`${API}/proyek`, () => {
         n++
         return n === 1
-          ? HttpResponse.json({ error: { kode: 'GALAT_SERVER', pesan: 'x', detail: [] } }, { status: 500 })
+          ? HttpResponse.json({ error: { kode: 'GALAT_SERVER', pesan: 'x', detail: {} } }, { status: 500 })
           : HttpResponse.json(daftar('ok'))
       }),
     )
@@ -82,7 +82,7 @@ describe('useMutation', () => {
   it('menyimpan ApiError dan boleh dipanggil lagi setelah selesai', async () => {
     server.use(
       http.post(`${API}/penugasan`, () =>
-        HttpResponse.json({ error: { kode: 'KUOTA_HABIS', pesan: 'Penuh', detail: [] } }, { status: 409 }),
+        HttpResponse.json({ error: { kode: 'KUOTA_HABIS', pesan: 'Penuh', detail: {} } }, { status: 409 }),
       ),
     )
     const { result } = renderHook(() => useMutation(tugaskan))
