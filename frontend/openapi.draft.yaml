@@ -1,0 +1,886 @@
+openapi: 3.0.3
+info:
+  title: MyIF Capstone - Modul 3 Katalog Proyek Mitra dan Penugasan Kelompok (tim 3-B)
+  version: 0.1.0-draf
+  description: |
+    DRAF dari tabel E3 proposal tim backend 3-B (revisi 24 November 2026).
+    Ditinjau dan di-commit PIC kontrak (Ziyad) ke api/openapi.yaml.
+
+    Yang WAJIB dicocokkan dengan Kamus Data Bersama sebelum di-commit
+    (ditandai "SAMAKAN DENGAN KAMUS" di bawah):
+    - bentuk amplop galat dan isi field detail,
+    - bentuk respons daftar berpaginasi (data, halaman, per_halaman, total),
+    - kode galat umum (401, 403, 404, 422, 429),
+    - format identitas dan kode (kode_proyek, kode_kelompok, kode_mitra).
+
+    Aturan umum:
+    - Semua endpoint selain login, healthz, dan openapi.yaml memerlukan header
+      Authorization: Bearer <JWT>.
+    - Waktu memakai RFC 3339.
+    - Nama field snake_case berbahasa Indonesia.
+servers:
+  - url: http://localhost:8106
+    description: Lokal (APP_PORT tim 3-B)
+  - url: http://localhost:4010
+    description: Mock Prism
+security:
+  - bearerAuth: []
+tags:
+  - name: sistem
+  - name: auth
+  - name: impor
+  - name: proyek
+  - name: penugasan
+  - name: rekap
+
+paths:
+  /healthz:
+    get:
+      tags: [sistem]
+      summary: Pemeriksaan kesehatan (BASE-09)
+      security: []
+      responses:
+        '200':
+          description: Proses hidup dan database menjawab ping
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, example: ok }
+        '503':
+          description: Database tidak terjangkau
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Galat' }
+
+  /openapi.yaml:
+    get:
+      tags: [sistem]
+      summary: Kontrak API ini (BASE-07)
+      security: []
+      responses:
+        '200':
+          description: Berkas openapi.yaml
+          content:
+            application/yaml:
+              schema: { type: string }
+
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      summary: Login dengan identitas dan kata sandi (BASE-01)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [identitas, kata_sandi]
+              properties:
+                identitas: { type: string, maxLength: 30, example: 'K-ADMIN-01' }
+                kata_sandi: { type: string, minLength: 1, example: 'rahasia-seed' }
+      responses:
+        '200':
+          description: Login berhasil
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LoginHasil' }
+        '401': { $ref: '#/components/responses/KredensialSalah' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+        '429': { $ref: '#/components/responses/TerlaluBanyakPercobaan' }
+
+  /api/v1/impor/pengguna:
+    post:
+      tags: [impor]
+      summary: Impor akun pengguna dari CSV (M3-01, BASE-01)
+      description: Kolom identitas,nama,email,peran,kata_sandi. Idempoten menurut identitas. Satu baris salah menggagalkan seluruh impor.
+      requestBody: { $ref: '#/components/requestBodies/BerkasCsv' }
+      responses:
+        '200': { $ref: '#/components/responses/ImporBerhasil' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+  /api/v1/impor/mitra:
+    post:
+      tags: [impor]
+      summary: Impor mitra dari CSV (M3-01)
+      description: Kolom kode_mitra,nama,kontak_email. Idempoten menurut kode_mitra.
+      requestBody: { $ref: '#/components/requestBodies/BerkasCsv' }
+      responses:
+        '200': { $ref: '#/components/responses/ImporBerhasil' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+  /api/v1/impor/kelompok:
+    post:
+      tags: [impor]
+      summary: Impor kelompok dari CSV (M3-01)
+      description: Kolom kode_kelompok,nama,pembimbing. pembimbing harus identitas akun berperan dosen.
+      requestBody: { $ref: '#/components/requestBodies/BerkasCsv' }
+      responses:
+        '200': { $ref: '#/components/responses/ImporBerhasil' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+  /api/v1/impor/anggota:
+    post:
+      tags: [impor]
+      summary: Impor anggota kelompok dari CSV (M3-01)
+      description: Kolom kode_kelompok,nrp,nama,angkatan (angkatan opsional). nrp harus akun berperan mahasiswa.
+      requestBody: { $ref: '#/components/requestBodies/BerkasCsv' }
+      responses:
+        '200': { $ref: '#/components/responses/ImporBerhasil' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/proyek:
+    get:
+      tags: [proyek]
+      summary: Daftar proyek / katalog (M3-04, M3-03)
+      description: |
+        mahasiswa dan dosen: hanya proyek terbit dan penuh.
+        mitra: hanya proyek miliknya (semua status).
+        koordinator: semua proyek; parameter status hanya berlaku untuk koordinator (antrean moderasi: status=diajukan).
+      parameters:
+        - $ref: '#/components/parameters/Teknologi'
+        - $ref: '#/components/parameters/KodeMitra'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Urut'
+        - $ref: '#/components/parameters/StatusProyek'
+        - $ref: '#/components/parameters/Halaman'
+        - $ref: '#/components/parameters/PerHalaman'
+      responses:
+        '200':
+          description: Daftar proyek berpaginasi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/MetaPaginasi'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+    post:
+      tags: [proyek]
+      summary: Mitra membuat proyek berstatus draf (M3-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProyekInput' }
+      responses:
+        '201':
+          description: Proyek dibuat
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/proyek/{kode_proyek}:
+    parameters:
+      - $ref: '#/components/parameters/KodeProyekPath'
+    get:
+      tags: [proyek]
+      summary: Detail proyek (M3-04)
+      description: Mahasiswa dan dosen yang meminta proyek belum terbit menerima 404. Mitra lain menerima 403.
+      responses:
+        '200':
+          description: Detail proyek
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+    put:
+      tags: [proyek]
+      summary: Mitra mengubah proyek miliknya selama draf atau ditolak (M3-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProyekInput' }
+      responses:
+        '200':
+          description: Proyek diubah
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/StatusTidakValid' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/proyek/{kode_proyek}/ajukan:
+    parameters:
+      - $ref: '#/components/parameters/KodeProyekPath'
+    post:
+      tags: [proyek]
+      summary: Mitra mengajukan proyek untuk dimoderasi (M3-02)
+      responses:
+        '200':
+          description: Status menjadi diajukan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/StatusTidakValid' }
+
+  /api/v1/proyek/{kode_proyek}/moderasi:
+    parameters:
+      - $ref: '#/components/parameters/KodeProyekPath'
+    post:
+      tags: [proyek]
+      summary: Koordinator menerbitkan atau menolak proyek (M3-03)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ModerasiInput' }
+      responses:
+        '200':
+          description: Status menjadi terbit atau ditolak
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/StatusTidakValid' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/proyek/{kode_proyek}/tutup:
+    parameters:
+      - $ref: '#/components/parameters/KodeProyekPath'
+    post:
+      tags: [proyek]
+      summary: Koordinator menutup proyek terbit tanpa penugasan aktif (TMB-01)
+      responses:
+        '200':
+          description: Status menjadi ditutup
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proyek' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/StatusTidakValid' }
+
+  /api/v2/proyek:
+    get:
+      tags: [proyek]
+      summary: Katalog v2 - perubahan yang merusak kompatibilitas (T7)
+      description: |
+        Sama dengan GET /api/v1/proyek, kecuali bentuk item:
+        - sisa_kuota (angka 0/1) diganti tersedia (boolean),
+        - mitra berubah dari string nama menjadi objek {kode_mitra, nama}.
+        /api/v1/proyek tetap berjalan tanpa perubahan.
+      parameters:
+        - $ref: '#/components/parameters/Teknologi'
+        - $ref: '#/components/parameters/KodeMitra'
+        - $ref: '#/components/parameters/Q'
+        - $ref: '#/components/parameters/Urut'
+        - $ref: '#/components/parameters/StatusProyek'
+        - $ref: '#/components/parameters/Halaman'
+        - $ref: '#/components/parameters/PerHalaman'
+      responses:
+        '200':
+          description: Daftar proyek v2 berpaginasi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/MetaPaginasi'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/ProyekV2' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/rekap:
+    get:
+      tags: [rekap]
+      summary: Rekap koordinator (M3-11)
+      responses:
+        '200':
+          description: Kelompok belum ditugaskan, proyek tersedia, jumlah penugasan draf
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Rekap' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+
+  /api/v1/penugasan:
+    get:
+      tags: [penugasan]
+      summary: Daftar penugasan sesuai peran (M3-09)
+      description: |
+        koordinator: semua penugasan (draf, diumumkan, dibatalkan); filter status opsional.
+        mahasiswa: penugasan diumumkan milik kelompoknya.
+        dosen: penugasan diumumkan pada kelompok bimbingannya.
+        mitra: penugasan diumumkan pada proyek miliknya; anggota hanya nama dan angkatan.
+        Sebelum pengumuman, mahasiswa, dosen, dan mitra menerima daftar kosong.
+      parameters:
+        - name: status
+          in: query
+          required: false
+          description: Hanya untuk koordinator.
+          schema: { $ref: '#/components/schemas/StatusPenugasan' }
+        - $ref: '#/components/parameters/Halaman'
+        - $ref: '#/components/parameters/PerHalaman'
+      responses:
+        '200':
+          description: Daftar penugasan berpaginasi
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/MetaPaginasi'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Penugasan' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+    post:
+      tags: [penugasan]
+      summary: Koordinator menugaskan kelompok ke proyek terbit (M3-05)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode_kelompok, kode_proyek]
+              properties:
+                kode_kelompok: { type: string, example: 'K-04' }
+                kode_proyek: { type: string, example: 'P-12' }
+      responses:
+        '201':
+          description: Penugasan dibuat berstatus draf; proyek menjadi penuh
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Penugasan' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/KonflikPenugasan' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/penugasan/massal:
+    post:
+      tags: [penugasan]
+      summary: Penugasan massal lewat CSV, semua atau tidak sama sekali (M3-07)
+      description: Kolom kode_kelompok,kode_proyek. Bila ada baris bermasalah, tidak ada yang disimpan dan 422 memuat semua baris bermasalah di detail.
+      requestBody: { $ref: '#/components/requestBodies/BerkasCsv' }
+      responses:
+        '201':
+          description: Semua baris tersimpan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [dibuat]
+                properties:
+                  dibuat: { type: integer, example: 12 }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '409': { $ref: '#/components/responses/KonflikPenugasan' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/penugasan/{id_penugasan}/pindah:
+    parameters:
+      - $ref: '#/components/parameters/IdPenugasanPath'
+    post:
+      tags: [penugasan]
+      summary: Memindahkan penugasan ke proyek lain dengan alasan (M3-06)
+      description: Penugasan lama menjadi dibatalkan dan penugasan baru dibuat dengan status yang sama, dalam satu transaksi. Bila tujuan penuh, tidak ada yang berubah.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kode_proyek_tujuan, alasan]
+              properties:
+                kode_proyek_tujuan: { type: string, example: 'P-15' }
+                alasan: { type: string, minLength: 5, maxLength: 500, example: 'Permintaan koordinator setelah evaluasi minat.' }
+      responses:
+        '201':
+          description: Penugasan baru di proyek tujuan
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Penugasan' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/KonflikPenugasan' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/penugasan/{id_penugasan}/batal:
+    parameters:
+      - $ref: '#/components/parameters/IdPenugasanPath'
+    post:
+      tags: [penugasan]
+      summary: Membatalkan penugasan dengan alasan (M3-06)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alasan]
+              properties:
+                alasan: { type: string, minLength: 5, maxLength: 500, example: 'Kelompok dibubarkan.' }
+      responses:
+        '200':
+          description: Penugasan dibatalkan; proyek kembali terbit
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Penugasan' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '404': { $ref: '#/components/responses/TidakDitemukan' }
+        '409': { $ref: '#/components/responses/StatusTidakValid' }
+        '422': { $ref: '#/components/responses/ValidasiGagal' }
+
+  /api/v1/penugasan/umumkan:
+    post:
+      tags: [penugasan]
+      summary: Mengumumkan semua penugasan draf sekaligus (M3-08)
+      responses:
+        '200':
+          description: Semua penugasan draf menjadi diumumkan
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [jumlah_diumumkan, diumumkan_pada]
+                properties:
+                  jumlah_diumumkan: { type: integer, example: 12 }
+                  diumumkan_pada: { type: string, format: date-time, example: '2026-12-02T09:00:00+07:00' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+        '409':
+          description: Tidak ada penugasan draf
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Galat' }
+              example:
+                error: { kode: TIDAK_ADA_PENUGASAN, pesan: 'Tidak ada penugasan draf untuk diumumkan.', detail: [] }
+
+  /api/v1/penugasan/riwayat:
+    get:
+      tags: [penugasan]
+      summary: Riwayat perubahan penugasan, hanya bertambah (M3-10)
+      parameters:
+        - name: kode_kelompok
+          in: query
+          required: false
+          schema: { type: string }
+        - $ref: '#/components/parameters/Halaman'
+        - $ref: '#/components/parameters/PerHalaman'
+      responses:
+        '200':
+          description: Riwayat berpaginasi, terbaru lebih dulu
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/MetaPaginasi'
+                  - type: object
+                    required: [data]
+                    properties:
+                      data:
+                        type: array
+                        items: { $ref: '#/components/schemas/Riwayat' }
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+
+  /api/v1/penugasan/ekspor:
+    get:
+      tags: [rekap]
+      summary: Ekspor CSV penugasan aktif (M3-11)
+      responses:
+        '200':
+          description: CSV kode_kelompok,kode_proyek
+          content:
+            text/csv:
+              schema: { type: string }
+              example: "kode_kelompok,kode_proyek\nK-04,P-12\nK-07,P-03\n"
+        '401': { $ref: '#/components/responses/TidakTerautentikasi' }
+        '403': { $ref: '#/components/responses/Dilarang' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT HS256, kedaluwarsa 2 jam; klaim sub (id_pengguna), identitas, peran, exp.
+
+  parameters:
+    KodeProyekPath:
+      name: kode_proyek
+      in: path
+      required: true
+      schema: { type: string, maxLength: 20, example: 'P-12' }
+    IdPenugasanPath:
+      name: id_penugasan
+      in: path
+      required: true
+      schema: { type: integer, format: int64, minimum: 1, example: 31 }
+    Teknologi:
+      name: teknologi
+      in: query
+      required: false
+      description: Boleh diulang (teknologi=go&teknologi=react); proyek harus memuat semua label.
+      style: form
+      explode: true
+      schema:
+        type: array
+        items: { type: string, maxLength: 30 }
+    KodeMitra:
+      name: kode_mitra
+      in: query
+      required: false
+      schema: { type: string, maxLength: 30 }
+    Q:
+      name: q
+      in: query
+      required: false
+      description: Kata kunci pada judul dan deskripsi.
+      schema: { type: string, maxLength: 100 }
+    Urut:
+      name: urut
+      in: query
+      required: false
+      schema: { type: string, enum: [terbaru, judul], default: terbaru }
+    StatusProyek:
+      name: status
+      in: query
+      required: false
+      description: Hanya untuk koordinator; peran lain diabaikan atau 422 (putuskan PIC kontrak).
+      schema: { $ref: '#/components/schemas/StatusProyek' }
+    Halaman:
+      name: halaman
+      in: query
+      required: false
+      description: SAMAKAN DENGAN KAMUS.
+      schema: { type: integer, minimum: 1, default: 1 }
+    PerHalaman:
+      name: per_halaman
+      in: query
+      required: false
+      description: SAMAKAN DENGAN KAMUS.
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
+  requestBodies:
+    BerkasCsv:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [berkas]
+            properties:
+              berkas:
+                type: string
+                format: binary
+                description: CSV UTF-8 dengan baris header, maksimal 1 MB.
+
+  responses:
+    KredensialSalah:
+      description: Identitas atau kata sandi salah
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: KREDENSIAL_SALAH, pesan: 'Identitas atau kata sandi salah.', detail: [] }
+    TidakTerautentikasi:
+      description: Token tidak ada, tidak valid, atau kedaluwarsa. SAMAKAN DENGAN KAMUS (TOKEN_TIDAK_VALID atau TIDAK_TERAUTENTIKASI).
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: TOKEN_TIDAK_VALID, pesan: 'Sesi berakhir, silakan masuk lagi.', detail: [] }
+    Dilarang:
+      description: Peran atau kepemilikan tidak sesuai
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: DILARANG, pesan: 'Anda tidak berhak mengakses sumber daya ini.', detail: [] }
+    TidakDitemukan:
+      description: Data tidak ada
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: TIDAK_DITEMUKAN, pesan: 'Proyek tidak ditemukan.', detail: [] }
+    ValidasiGagal:
+      description: Isi melanggar aturan validasi; detail per field, atau per baris untuk CSV
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          examples:
+            field:
+              value:
+                error:
+                  kode: VALIDASI_GAGAL
+                  pesan: 'Data tidak valid.'
+                  detail:
+                    - { field: deskripsi, pesan: 'Deskripsi minimal 20 karakter.' }
+            csv:
+              value:
+                error:
+                  kode: VALIDASI_GAGAL
+                  pesan: 'Tidak ada yang disimpan. 2 baris bermasalah.'
+                  detail:
+                    - { baris: 3, field: kode_proyek, pesan: 'Proyek P-05 sudah penuh.' }
+                    - { baris: 7, field: kode_kelompok, pesan: 'Kelompok K-09 sudah ditugaskan.' }
+    TerlaluBanyakPercobaan:
+      description: Terlalu banyak percobaan login gagal (5 kali per 15 menit per identitas)
+      headers:
+        Retry-After:
+          description: Detik sampai boleh mencoba lagi
+          schema: { type: integer, example: 600 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: TERLALU_BANYAK_PERCOBAAN, pesan: 'Terlalu banyak percobaan. Coba lagi nanti.', detail: [] }
+    StatusTidakValid:
+      description: Status proyek atau penugasan tidak mengizinkan aksi ini
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          example:
+            error: { kode: STATUS_TIDAK_VALID, pesan: 'Proyek berstatus terbit tidak dapat diubah.', detail: [] }
+    KonflikPenugasan:
+      description: KUOTA_HABIS, KELOMPOK_SUDAH_DITUGASKAN, PROYEK_BELUM_TERBIT, atau STATUS_TIDAK_VALID
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Galat' }
+          examples:
+            kuota_habis:
+              value:
+                error: { kode: KUOTA_HABIS, pesan: 'Proyek P-12 sudah ditugaskan ke kelompok lain.', detail: [] }
+            kelompok_sudah_ditugaskan:
+              value:
+                error: { kode: KELOMPOK_SUDAH_DITUGASKAN, pesan: 'Kelompok K-04 sudah memiliki penugasan aktif.', detail: [] }
+            proyek_belum_terbit:
+              value:
+                error: { kode: PROYEK_BELUM_TERBIT, pesan: 'Proyek P-20 belum terbit.', detail: [] }
+    ImporBerhasil:
+      description: Seluruh baris diproses
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [diproses, dibuat, diperbarui]
+            properties:
+              diproses: { type: integer, example: 52 }
+              dibuat: { type: integer, example: 50 }
+              diperbarui: { type: integer, example: 2 }
+
+  schemas:
+    Galat:
+      description: SAMAKAN DENGAN KAMUS. Logika klien bercabang pada kode; pesan untuk ditampilkan.
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [kode, pesan]
+          properties:
+            kode: { type: string, example: VALIDASI_GAGAL }
+            pesan: { type: string, example: 'Data tidak valid.' }
+            detail:
+              type: array
+              items:
+                type: object
+                properties:
+                  field: { type: string }
+                  baris: { type: integer, description: 'Nomor baris CSV (header = baris 1)' }
+                  pesan: { type: string }
+    MetaPaginasi:
+      description: SAMAKAN DENGAN KAMUS.
+      type: object
+      required: [halaman, per_halaman, total]
+      properties:
+        halaman: { type: integer, example: 1 }
+        per_halaman: { type: integer, example: 20 }
+        total: { type: integer, example: 24 }
+    Peran:
+      type: string
+      enum: [mahasiswa, dosen, mitra, koordinator]
+    StatusProyek:
+      type: string
+      enum: [terbit, penuh, draf, diajukan, ditolak, ditutup]
+      example: terbit
+    StatusPenugasan:
+      type: string
+      enum: [draf, diumumkan, dibatalkan]
+    LoginHasil:
+      type: object
+      required: [token, kedaluwarsa_pada, pengguna]
+      properties:
+        token: { type: string, example: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.contoh.tanda-tangan' }
+        kedaluwarsa_pada: { type: string, format: date-time, example: '2030-01-01T00:00:00+07:00' }
+        pengguna:
+          type: object
+          required: [id_pengguna, identitas, nama, peran]
+          properties:
+            id_pengguna: { type: integer, example: 1 }
+            identitas: { type: string, example: 'K-ADMIN-01' }
+            nama: { type: string, example: 'Koordinator Contoh' }
+            peran: { $ref: '#/components/schemas/Peran' }
+    ProyekInput:
+      type: object
+      required: [judul, deskripsi]
+      properties:
+        judul: { type: string, minLength: 3, maxLength: 150, example: 'Sistem Antrean Klinik Berbasis Web' }
+        deskripsi: { type: string, minLength: 20, maxLength: 2000, example: 'Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status.' }
+        teknologi:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          items: { type: string, minLength: 1, maxLength: 30 }
+          example: [go, react]
+        kebutuhan_tim: { type: string, maxLength: 500, nullable: true, example: 'Dua backend, satu frontend, satu data analis.' }
+    Proyek:
+      type: object
+      required: [kode_proyek, kode_mitra, mitra, judul, deskripsi, teknologi, status, sisa_kuota, dibuat_pada]
+      properties:
+        kode_proyek: { type: string, example: 'P-12' }
+        kode_mitra: { type: string, example: 'M-03' }
+        mitra: { type: string, description: 'Nama mitra (v1)', example: 'PT Contoh Teknologi' }
+        judul: { type: string, example: 'Sistem Antrean Klinik Berbasis Web' }
+        deskripsi: { type: string, example: 'Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status.' }
+        teknologi:
+          type: array
+          items: { type: string }
+          example: [go, react]
+        kebutuhan_tim: { type: string, nullable: true, example: 'Dua backend, satu frontend, satu data analis.' }
+        status: { $ref: '#/components/schemas/StatusProyek' }
+        sisa_kuota:
+          type: integer
+          minimum: 0
+          maximum: 1
+          description: Nilai turunan dari status (terbit = 1, selain itu 0); tidak disimpan di database.
+          example: 1
+        alasan_penolakan:
+          type: string
+          nullable: true
+          description: Hanya dikirim ke mitra pemilik dan koordinator.
+          example: null
+        dibuat_pada: { type: string, format: date-time, example: '2026-11-25T10:15:00+07:00' }
+    ProyekV2:
+      type: object
+      required: [kode_proyek, mitra, judul, deskripsi, teknologi, status, tersedia, dibuat_pada]
+      properties:
+        kode_proyek: { type: string, example: 'P-12' }
+        mitra:
+          type: object
+          required: [kode_mitra, nama]
+          properties:
+            kode_mitra: { type: string, example: 'M-03' }
+            nama: { type: string, example: 'PT Contoh Teknologi' }
+        judul: { type: string, example: 'Sistem Antrean Klinik Berbasis Web' }
+        deskripsi: { type: string, example: 'Membangun sistem antrean daring untuk klinik mitra dengan notifikasi status.' }
+        teknologi:
+          type: array
+          items: { type: string }
+          example: [go, react]
+        kebutuhan_tim: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/StatusProyek' }
+        tersedia: { type: boolean, example: true }
+        alasan_penolakan: { type: string, nullable: true }
+        dibuat_pada: { type: string, format: date-time, example: '2026-11-25T10:15:00+07:00' }
+    ModerasiInput:
+      type: object
+      required: [keputusan]
+      properties:
+        keputusan: { type: string, enum: [terbitkan, tolak], example: terbitkan }
+        alasan_penolakan:
+          type: string
+          minLength: 10
+          maxLength: 500
+          description: Wajib bila keputusan = tolak.
+    Penugasan:
+      type: object
+      required: [id_penugasan, kode_kelompok, nama_kelompok, kode_proyek, judul_proyek, status, dibuat_pada]
+      properties:
+        id_penugasan: { type: integer, format: int64, example: 31 }
+        kode_kelompok: { type: string, example: 'K-04' }
+        nama_kelompok: { type: string, example: 'Kelompok Empat' }
+        kode_proyek: { type: string, example: 'P-12' }
+        judul_proyek: { type: string, example: 'Sistem Antrean Klinik Berbasis Web' }
+        mitra: { type: string, example: 'PT Contoh Teknologi' }
+        status: { $ref: '#/components/schemas/StatusPenugasan' }
+        alasan: { type: string, nullable: true, example: null }
+        anggota:
+          type: array
+          description: Untuk mitra hanya nama dan angkatan (tanpa NRP dan email).
+          items:
+            type: object
+            required: [nama]
+            properties:
+              nama: { type: string, example: 'Mahasiswa Contoh' }
+              angkatan: { type: integer, nullable: true, example: 2023 }
+        dibuat_pada: { type: string, format: date-time, example: '2026-12-01T13:20:00+07:00' }
+        diumumkan_pada: { type: string, format: date-time, nullable: true, example: null }
+    Rekap:
+      type: object
+      required: [kelompok_belum_ditugaskan, proyek_tersedia, jumlah_penugasan_draf]
+      properties:
+        kelompok_belum_ditugaskan:
+          type: array
+          items:
+            type: object
+            required: [kode_kelompok, nama_kelompok, jumlah_anggota]
+            properties:
+              kode_kelompok: { type: string, example: 'K-09' }
+              nama_kelompok: { type: string, example: 'Kelompok Sembilan' }
+              jumlah_anggota: { type: integer, example: 4 }
+        proyek_tersedia:
+          type: array
+          items:
+            type: object
+            required: [kode_proyek, judul, mitra]
+            properties:
+              kode_proyek: { type: string, example: 'P-15' }
+              judul: { type: string, example: 'Dasbor Inventaris Gudang' }
+              mitra: { type: string, example: 'CV Contoh Logistik' }
+        jumlah_penugasan_draf: { type: integer, example: 12 }
+    Riwayat:
+      type: object
+      required: [id_riwayat, id_penugasan, aksi, oleh, waktu]
+      properties:
+        id_riwayat: { type: integer, format: int64, example: 101 }
+        id_penugasan: { type: integer, format: int64, example: 31 }
+        aksi: { type: string, enum: [tetapkan, pindah, batal, umumkan], example: pindah }
+        dari_kode_proyek: { type: string, nullable: true, example: 'P-12' }
+        ke_kode_proyek: { type: string, nullable: true, example: 'P-15' }
+        alasan: { type: string, nullable: true, example: 'Permintaan koordinator setelah evaluasi minat.' }
+        oleh: { type: string, description: 'Identitas koordinator', example: 'K-ADMIN-01' }
+        waktu: { type: string, format: date-time, example: '2026-12-03T08:45:00+07:00' }
