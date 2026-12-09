@@ -38,8 +38,8 @@ export function Layout() {
             <Tombol
               varian="sekunder"
               onClick={() => {
-                keluar()
-                navigate('/login', { replace: true })
+                // Pindah ke /login dulu, baru hapus sesi: agar RequireAuth tidak mengingat halaman ini.
+                void Promise.resolve(navigate('/login', { replace: true })).then(keluar)
               }}
             >
               Keluar

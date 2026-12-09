@@ -88,6 +88,21 @@ describe('rute terlindungi', () => {
     expect(router.state.location.pathname).toBe('/login')
   })
 
+  it('keluar lalu masuk sebagai peran lain: mendarat di beranda, bukan halaman pengguna sebelumnya', async () => {
+    const mhs = { ...hasilLogin, pengguna: { ...hasilLogin.pengguna, identitas: '1', peran: 'mahasiswa' } }
+    server.use(http.post(`${API}/auth/login`, () => HttpResponse.json(mhs)))
+    useAuth.setState({
+      token: 't',
+      exp: Date.now() + 1e6,
+      pengguna: hasilLogin.pengguna as never,
+    })
+    const router = tampil('/penugasan')
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Keluar' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/login'))
+    await isi('1')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
+  })
+
   it('peran salah: halaman tidak berhak', () => {
     useAuth.setState({
       token: 't',
