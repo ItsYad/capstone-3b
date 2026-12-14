@@ -24,6 +24,7 @@ func bukaDBIntegrasi(t *testing.T) (*ProyekRepo, *RekapRepo, func()) {
 	if err != nil {
 		t.Fatalf("gagal membuka koneksi postgres tes: %v", err)
 	}
+	resetDatabaseTes(t, db)
 
 	cleanup := func() {
 		_ = db.Close()

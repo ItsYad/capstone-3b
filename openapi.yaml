@@ -773,7 +773,7 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
     Error401:
-      description: Belum login atau token tidak valid
+      description: "Belum login atau token tidak valid (kode: TIDAK_TERAUTENTIKASI; dikonfirmasi bersama frontend pada 14 Desember 2026; penyelarasan akhir dengan Kamus Data Bersama masih dikonfirmasi)"
       content:
         application/json:
           schema:
@@ -803,7 +803,7 @@ components:
           schema:
             $ref: "#/components/schemas/ErrorResponse"
     Error429:
-      description: Terlalu banyak percobaan login
+      description: "Terlalu banyak percobaan login (kode: TERLALU_BANYAK_PERMINTAAN; dikonfirmasi bersama frontend pada 14 Desember 2026; penyelarasan akhir dengan Kamus Data Bersama masih dikonfirmasi)"
       content:
         application/json:
           schema:

@@ -5,7 +5,7 @@
 # di berkas .env (mis. MAIN_PKG=. bila main.go ada di akar repo). Jangan ubah Dockerfile-nya.
 # Versi Go harus >= baris "go" di go.mod Anda (ubah GO_VERSION di .env bila perlu).
 
-ARG GO_VERSION=1.23
+ARG GO_VERSION=1.26
 
 # ---- tahap 1: kompilasi ----
 FROM golang:${GO_VERSION}-alpine AS build

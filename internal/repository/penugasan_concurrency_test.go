@@ -24,6 +24,7 @@ func bukaDBKonkurensi(t *testing.T) (*sql.DB, *PenugasanRepo) {
 	if err != nil {
 		t.Fatalf("gagal membuka koneksi postgres tes: %v", err)
 	}
+	resetDatabaseTes(t, db)
 	t.Cleanup(func() {
 		_ = db.Close()
 	})
@@ -85,7 +86,7 @@ func siapkanFixtureKonkurensi(t *testing.T, db *sql.DB, jumlahKelompok, jumlahPr
 
 func TestKonkurensi_BuatPenugasanBerebutSatuProyek(t *testing.T) {
 	db, repo := bukaDBKonkurensi(t)
-	const jumlahKelompok = 5
+	const jumlahKelompok = 20
 	koor, kelompokList, proyekList := siapkanFixtureKonkurensi(t, db, jumlahKelompok, 1)
 	kodeProyek := proyekList[0]
 
