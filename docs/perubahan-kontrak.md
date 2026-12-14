@@ -9,6 +9,7 @@ Sesuai rencana mitigasi risiko bagian **H** pada proposal, setiap perubahan pada
   2. `mitra` (`string` nama mitra) dan `kode_mitra` terpisah diganti menjadi objek `mitra: { "kode_mitra": "...", "nama": "..." }`.
 - **Dampak frontend**: Halaman katalog dapat bermigrasi bertahap ke `/api/v2/proyek` sementara integrasi awal tetap berjalan lancar di `/api/v1/proyek`.
 
+
 ---
 
 Dicatat oleh PIC kontrak (Ziyad). Frontend menjalankan `npm run gen:api` setelah tiap perubahan.
@@ -63,6 +64,9 @@ Catatan: nama field multipart (`file`) dan beberapa bentuk respons perlu dibukti
 
 Tambahkan origin frontend ke `CORS_ALLOWED_ORIGINS` di `.env` server: `http://77.216.195.90:3106` (dan `http://localhost:3106` untuk uji lokal). Tanpa ini browser memblokir semua panggilan API dari frontend.
 
+### U3. Kode 401
+
+- Samakan kode 401 dengan Kamus Data (`TOKEN_TIDAK_VALID` atau `TIDAK_TERAUTENTIKASI`). UI bercabang pada status 401, jadi tidak terdampak.
 ### U3. Kode 401 dan 429
 
 - **Keputusan (dikonfirmasi frontend, 14 Desember 2026):** HTTP `401` memakai kode `TIDAK_TERAUTENTIKASI` dan HTTP `429` memakai kode `TERLALU_BANYAK_PERMINTAAN`. UI bercabang pada status HTTP dan selaras dengan kedua kode tersebut.
