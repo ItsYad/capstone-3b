@@ -134,7 +134,8 @@ describe('tugaskan', () => {
     const u = userEvent.setup()
     await pilih(u)
     await u.click(tombolTugaskan())
-    expect(await screen.findByText(/Kelompok K-1 sudah ditugaskan/)).toBeInTheDocument()
+    // Pesan pindah dari baris ke atas daftar saat data dimuat ulang, jadi periksa ulang, bukan satu elemen.
+    await waitFor(() => expect(screen.getByText(/Kelompok K-1 sudah ditugaskan/)).toBeInTheDocument())
     await waitFor(() => expect(screen.queryByLabelText('Proyek untuk K-1')).not.toBeInTheDocument())
   })
 
@@ -167,7 +168,7 @@ describe('tugaskan', () => {
     const u = userEvent.setup()
     await pilih(u)
     await u.click(tombolTugaskan())
-    expect(await screen.findByText(/Tidak dapat menghubungi server/)).toBeInTheDocument()
+    await waitFor(() => expect(screen.getByText(/Tidak dapat menghubungi server/)).toBeInTheDocument())
     await waitFor(() => expect(screen.queryByLabelText('Proyek untuk K-1')).not.toBeInTheDocument()) // baris hilang, pesan pindah ke atas daftar
     await u.click(screen.getByRole('button', { name: 'Coba lagi' }))
     expect(await screen.findByText('Kelompok K-1 sudah tercatat ditugaskan.')).toBeInTheDocument()
