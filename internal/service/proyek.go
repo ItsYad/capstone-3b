@@ -120,13 +120,13 @@ type InputModerasiProyek struct {
 
 // FilterKatalogProyek berisi parameter tervalidasi untuk daftar katalog proyek.
 type FilterKatalogProyek struct {
-	Teknologi     []string
-	KodeMitra     string
-	KataKunci     string
-	Urut          string
-	DaftarStatus  []string
-	Halaman       int
-	PerHalaman    int
+	Teknologi    []string
+	KodeMitra    string
+	KataKunci    string
+	Urut         string
+	DaftarStatus []string
+	Halaman      int
+	PerHalaman   int
 }
 
 // ProyekRepository adalah kontrak penyimpanan database untuk fitur proyek, moderasi, dan katalog.

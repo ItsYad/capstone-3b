@@ -37,7 +37,7 @@ Format respons galat:
 | Status HTTP | `error.kode` | Arti & Penyebab |
 |---|---|---|
 | `400` | `PERMINTAAN_RUSAK` | Body JSON rusak, tipe field salah, atau parameter path bukan angka |
-| `401` | `TIDAK_TERAUTENTIKASI` | Belum login, header `Authorization` hilang, token salah, atau kedaluwarsa |
+| `401` | `TIDAK_TERAUTENTIKASI` | Belum login, header `Authorization` hilang, token salah, atau kedaluwarsa *(dikonfirmasi frontend, 14 Desember 2026)* |
 | `403` | `DILARANG` | Peran atau kepemilikan data tidak diizinkan |
 | `404` | `TIDAK_DITEMUKAN` | Data tidak ada (atau proyek belum terbit saat diminta mahasiswa/dosen) |
 | `409` | `KUOTA_HABIS` | Proyek tujuan sudah berstatus `penuh` (sudah dipegang 1 kelompok) |
@@ -46,8 +46,10 @@ Format respons galat:
 | `409` | `STATUS_TIDAK_VALID` | Transisi status proyek/penugasan tidak diperbolehkan |
 | `409` | `TIDAK_ADA_PENUGASAN` | Tidak ada penugasan `draf` yang siap diumumkan |
 | `422` | `VALIDASI_GAGAL` | JSON sah tetapi melanggar aturan validasi (atau baris CSV massal gagal) |
-| `429` | `TERLALU_BANYAK_PERMINTAAN` | Terlalu banyak percobaan login gagal (maks. 5 kali per 15 menit) |
+| `429` | `TERLALU_BANYAK_PERMINTAAN` | Terlalu banyak percobaan login gagal (maks. 5 kali per 15 menit) *(dikonfirmasi frontend, 14 Desember 2026)* |
 | `503` | — (`healthz`) | Database tidak terjangkau dalam batas waktu 2 detik |
+
+> **Catatan kode galat `401` dan `429`:** Pemakaian `TIDAK_TERAUTENTIKASI` (`401`) dan `TERLALU_BANYAK_PERMINTAAN` (`429`) sudah dikonfirmasi bersama frontend pada **14 Desember 2026**; penyelarasan akhir dengan Kamus Data Bersama masih dikonfirmasi.
 
 ---
 

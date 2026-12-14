@@ -1,6 +1,13 @@
 # Changelog Kontrak API — Tim 3-B (T7)
 
 
+## [2.0.1] - 2026-12-14 (Konfirmasi Kode Galat 401 & 429)
+
+### Dikonfirmasi
+
+- Kode galat HTTP `401` memakai `TIDAK_TERAUTENTIKASI` dan HTTP `429` memakai `TERLALU_BANYAK_PERMINTAAN` (dikonfirmasi bersama frontend pada 14 Desember 2026).
+- Perubahan hanya memperbarui deskripsi pada `openapi.yaml`, `docs/integrasi.md`, dan `docs/perubahan-kontrak.md` tanpa mengubah skema maupun enum; penyelarasan akhir dengan Kamus Data Bersama masih dikonfirmasi.
+
 ## [2.0.0] - 2026-12-04 (Tahap 1 — Kontrak API Awal)
 
 ### Ditambahkan

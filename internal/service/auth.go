@@ -13,10 +13,10 @@ import (
 )
 
 const (
-	durasiToken          = 2 * time.Hour
-	batasGagalLogin      = 5
-	jendelaRateLimit     = 15 * time.Minute
-	panjangMinSecretJWT  = 32
+	durasiToken         = 2 * time.Hour
+	batasGagalLogin     = 5
+	jendelaRateLimit    = 15 * time.Minute
+	panjangMinSecretJWT = 32
 )
 
 // Pengguna adalah data akun yang diambil dari repository.

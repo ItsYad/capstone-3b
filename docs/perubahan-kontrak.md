@@ -67,3 +67,7 @@ Tambahkan origin frontend ke `CORS_ALLOWED_ORIGINS` di `.env` server: `http://77
 ### U3. Kode 401
 
 - Samakan kode 401 dengan Kamus Data (`TOKEN_TIDAK_VALID` atau `TIDAK_TERAUTENTIKASI`). UI bercabang pada status 401, jadi tidak terdampak.
+### U3. Kode 401 dan 429
+
+- **Keputusan (dikonfirmasi frontend, 14 Desember 2026):** HTTP `401` memakai kode `TIDAK_TERAUTENTIKASI` dan HTTP `429` memakai kode `TERLALU_BANYAK_PERMINTAAN`. UI bercabang pada status HTTP dan selaras dengan kedua kode tersebut.
+- **Catatan:** Penyelarasan akhir kode galat `401` dan `429` terhadap Kamus Data Bersama masih dikonfirmasi.

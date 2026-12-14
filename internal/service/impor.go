@@ -75,8 +75,8 @@ type ImporRepository interface {
 
 // ImporService menangani impor CSV M3-01 secara idempoten dan parsial.
 type ImporService struct {
-	repo        ImporRepository
-	bcryptCost  int
+	repo       ImporRepository
+	bcryptCost int
 }
 
 // NewImporService membuat ImporService baru.
