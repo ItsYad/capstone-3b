@@ -5,6 +5,8 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
   proses?: boolean
   labelProses?: string
   varian?: 'utama' | 'sekunder' | 'bahaya'
+  /** kecil: untuk baris tabel dan filter. */
+  ukuran?: 'biasa' | 'kecil'
 }
 
 const gaya = {
@@ -13,14 +15,19 @@ const gaya = {
   bahaya: 'bg-bahaya text-white hover:opacity-90',
 }
 
-export function Tombol({ proses, labelProses, varian = 'utama', disabled, children, className = '', ...rest }: Props) {
+const dimensi = {
+  biasa: 'h-10 px-4 text-base',
+  kecil: 'h-8 px-3 text-sm',
+}
+
+export function Tombol({ proses, labelProses, varian = 'utama', ukuran = 'biasa', disabled, children, className = '', ...rest }: Props) {
   return (
     <button
       type="button"
       {...rest}
       disabled={disabled || proses}
       aria-busy={proses || undefined}
-      className={`inline-flex h-10 items-center justify-center gap-2 rounded-lg px-4 text-base font-medium disabled:cursor-not-allowed disabled:border-transparent disabled:bg-nonaktif-bg disabled:text-nonaktif-teks ${gaya[varian]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium disabled:cursor-not-allowed disabled:border-transparent disabled:bg-nonaktif-bg disabled:text-nonaktif-teks ${dimensi[ukuran]} ${gaya[varian]} ${className}`}
     >
       {proses ? (labelProses ?? 'Memproses...') : children}
     </button>

@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { daftarPenugasan } from '../../api/penugasan'
 import { ambilRekap } from '../../api/rekap'
+import type { StatusPenugasan } from '../../api/tipe'
 import { Hasil } from '../../components/Halaman'
 import { useFetch } from '../../hooks/useFetch'
 import { useJumlahDraf } from '../../hooks/useJumlahDraf'
@@ -9,16 +10,20 @@ import { DaftarPenugasan } from './DaftarPenugasan'
 import { DialogPenugasan } from './DialogPenugasan'
 import { KartuUmumkan } from './KartuUmumkan'
 import { KelompokDaftar } from './KelompokDaftar'
+import { TabStatus } from './TabStatus'
 import { useDialogPenugasan } from './useDialogPenugasan'
 import { useTugaskan } from './useTugaskan'
 import { useUmumkan } from './useUmumkan'
 
 export default function PenugasanPage() {
-  const { bacaAngka, ubah } = useQueryParams()
+  const { baca, bacaAngka, ubah } = useQueryParams()
   const halaman = bacaAngka('halaman', 1)
+  // ?status= kosong atau tidak dikenal jatuh ke draf.
+  const q = baca('status')
+  const status: StatusPenugasan = q === 'diumumkan' || q === 'dibatalkan' ? q : 'draf'
   const rekap = useFetch((s) => ambilRekap(s), [])
   const draf = useJumlahDraf()
-  const daftar = useFetch((s) => daftarPenugasan({ halaman, per_halaman: 20 }, s), [halaman])
+  const daftar = useFetch((s) => daftarPenugasan({ status, halaman, per_halaman: 20 }, s), [status, halaman])
 
   const muatUlang = () => {
     rekap.reload()
@@ -49,14 +54,17 @@ export default function PenugasanPage() {
 
       <div aria-busy={daftar.loading}>
         <h2 className="mb-2 text-lg font-semibold">Daftar penugasan</h2>
+        <TabStatus aktif={status} onPilih={(s) => ubah({ status: s })} />
         <Hasil state={daftar}>
           {(d) => (
-            <DaftarPenugasan
-              daftar={d}
-              onPindah={(p) => dialog.buka('pindah', p)}
-              onBatal={(p) => dialog.buka('batal', p)}
-              onHalaman={(h) => ubah({ halaman: h }, { tetapHalaman: true })}
-            />
+            <div className={daftar.loading ? 'pointer-events-none opacity-50' : undefined}>
+              <DaftarPenugasan
+                daftar={d}
+                onPindah={(p) => dialog.buka('pindah', p)}
+                onBatal={(p) => dialog.buka('batal', p)}
+                onHalaman={(h) => ubah({ halaman: h }, { tetapHalaman: true })}
+              />
+            </div>
           )}
         </Hasil>
       </div>
