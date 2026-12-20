@@ -1,7 +1,11 @@
+import { useState } from 'react'
 import type { Rekap } from '../../api/tipe'
 import { Kosong } from '../../components/Keadaan'
+import { Paginasi } from '../../components/Paginasi'
 import { KelompokBaris, PesanKonflik } from './KelompokBaris'
 import type { useTugaskan } from './useTugaskan'
+
+const PER_HALAMAN = 10 // 30 kelompok dalam satu daftar terlalu panjang
 
 interface Props {
   rekap: Rekap
@@ -10,6 +14,11 @@ interface Props {
 
 export function KelompokDaftar({ rekap, aksi }: Props) {
   const { pilihan, pilih, pesan, aktif, loading, kirim, cobaLagi } = aksi
+  const [halamanAda, setHalaman] = useState(1)
+  const semua = rekap.kelompok_belum_ditugaskan
+  // Daftar menyusut setelah Tugaskan; halaman dijaga agar tidak melewati halaman terakhir.
+  const halaman = Math.min(halamanAda, Math.max(1, Math.ceil(semua.length / PER_HALAMAN)))
+  const tampil = semua.slice((halaman - 1) * PER_HALAMAN, halaman * PER_HALAMAN)
   const ada = rekap.kelompok_belum_ditugaskan.some((k) => k.kode_kelompok === pesan?.kode_kelompok)
   return (
     <div className="flex flex-col gap-3">
@@ -20,7 +29,7 @@ export function KelompokDaftar({ rekap, aksi }: Props) {
         <Kosong teks="Semua kelompok sudah ditugaskan." />
       ) : (
         <ul className="flex flex-col gap-3">
-          {rekap.kelompok_belum_ditugaskan.map((k) => (
+          {tampil.map((k) => (
             <KelompokBaris
               key={k.kode_kelompok}
               kelompok={k}
@@ -34,6 +43,9 @@ export function KelompokDaftar({ rekap, aksi }: Props) {
             />
           ))}
         </ul>
+      )}
+      {semua.length > PER_HALAMAN && (
+        <Paginasi halaman={halaman} perHalaman={PER_HALAMAN} total={semua.length} satuan="kelompok" onUbah={setHalaman} />
       )}
     </div>
   )

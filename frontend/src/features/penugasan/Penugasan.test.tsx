@@ -29,12 +29,15 @@ function pasangDasar() {
       return HttpResponse.json({ kelompok_belum_ditugaskan: dunia.kelompok, proyek_tersedia: dunia.proyek })
     }),
     http.get(`${API}/penugasan`, ({ request }) => {
-      // Jumlah draf diambil dari total GET /penugasan?status=draf (rekap tidak memuatnya).
-      if (new URL(request.url).searchParams.get('status') === 'draf') {
+      const q = new URL(request.url).searchParams
+      // Jumlah draf diambil dari total GET /penugasan?status=draf&per_halaman=1 (rekap tidak memuatnya).
+      if (q.get('per_halaman') === '1') {
         return HttpResponse.json({ halaman: 1, per_halaman: 1, total: dunia.draf, data: [] })
       }
       counter.daftar++
-      return HttpResponse.json({ halaman: 1, per_halaman: 20, total: dunia.daftar.length, data: dunia.daftar })
+      const halaman = Number(q.get('halaman') ?? 1)
+      const cocok = (dunia.daftar as { status: string }[]).filter((p) => p.status === q.get('status'))
+      return HttpResponse.json({ halaman, per_halaman: 20, total: cocok.length, data: cocok.slice((halaman - 1) * 20, halaman * 20) })
     }),
   )
 }
@@ -77,6 +80,19 @@ describe('tugaskan', () => {
     await waitFor(() => expect(screen.queryByLabelText('Proyek untuk K-1')).not.toBeInTheDocument()) // baris K-1 hilang
     expect(screen.queryByRole('option', { name: /P-1/ })).not.toBeInTheDocument()
     expect(await screen.findByText('1', { selector: 'strong' })).toBeInTheDocument() // penghitung draf
+  })
+
+  it('30 kelompok: 10 baris per halaman, Berikutnya menampilkan 10 berikutnya', async () => {
+    dunia.kelompok = Array.from({ length: 30 }, (_, i) => ({ kode_kelompok: `K-${i + 1}`, nama_kelompok: `Kelompok ${i + 1}`, pembimbing: null }))
+    tampil()
+    const u = userEvent.setup()
+    expect(await screen.findByLabelText('Proyek untuk K-1')).toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Tugaskan K-/ })).toHaveLength(10)
+    expect(screen.getByText(/Halaman 1 dari 3 \(30 kelompok\)/)).toBeInTheDocument()
+    await u.click(screen.getByRole('button', { name: 'Berikutnya' }))
+    expect(screen.getByLabelText('Proyek untuk K-11')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Proyek untuk K-1')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: /^Tugaskan K-/ })).toHaveLength(10)
   })
 
   // FT3 #2
@@ -237,7 +253,7 @@ describe('pindah dan batal', () => {
     await u.click(within(dlg).getByRole('button', { name: 'Batalkan penugasan' }))
     expect(await within(dlg).findByText('Penugasan sudah dibatalkan.')).toBeInTheDocument()
     await waitFor(() => expect(counter.daftar).toBe(sebelum + 1))
-    // tombol aksi menyesuaikan status terbaru
+    // baris pindah ke tab Dibatalkan, jadi hilang dari tab Draf
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Pindah' })).not.toBeInTheDocument())
   })
 
@@ -261,6 +277,43 @@ describe('pindah dan batal', () => {
     await u.type(within(dlg).getByLabelText('Alasan'), 'defg')
     await u.click(within(dlg).getByRole('button', { name: 'Pindahkan' }))
     await waitFor(() => expect(body).toEqual({ ke_kode_proyek: 'P-2', alasan: 'abcdefg' }))
+  })
+})
+
+describe('filter status', () => {
+  const banyak = (jumlah: number, status: string) =>
+    Array.from({ length: jumlah }, (_, i) => penugasan({ id_penugasan: i + 1, kode_kelompok: `T-${i + 1}`, status }))
+  const baris = () => within(screen.getByRole('table')).getAllByRole('row').slice(1) // tanpa baris judul
+
+  it('bawaan Draf; yang dibatalkan hanya tampil di tab Dibatalkan, tanpa tombol aksi', async () => {
+    dunia.daftar = [
+      penugasan({ id_penugasan: 1, kode_kelompok: 'T-1' }),
+      penugasan({ id_penugasan: 2, kode_kelompok: 'T-2', status: 'dibatalkan', alasan: 'salah proyek' }),
+    ]
+    const router = tampil()
+    const u = userEvent.setup()
+    expect(await screen.findByText('T-1')).toBeInTheDocument()
+    expect(screen.queryByText('T-2')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Draf' })).toHaveAttribute('aria-pressed', 'true')
+
+    await u.click(screen.getByRole('button', { name: 'Dibatalkan' }))
+    expect(await screen.findByText('T-2')).toBeInTheDocument()
+    expect(screen.getByText('Alasan: salah proyek')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Pindah' })).not.toBeInTheDocument()
+    expect(router.state.location.search).toBe('?status=dibatalkan')
+  })
+
+  it('30 penugasan: 20 baris per halaman; ganti tab kembali ke halaman 1', async () => {
+    dunia.daftar = banyak(30, 'draf')
+    const router = tampil()
+    const u = userEvent.setup()
+    expect(await screen.findByText(/Halaman 1 dari 2 \(30 penugasan\)/)).toBeInTheDocument()
+    expect(baris()).toHaveLength(20)
+    await u.click(screen.getByRole('button', { name: 'Berikutnya' }))
+    await waitFor(() => expect(baris()).toHaveLength(10))
+    await u.click(screen.getByRole('button', { name: 'Diumumkan' }))
+    expect(await screen.findByText('Tidak ada penugasan dengan status ini.')).toBeInTheDocument()
+    expect(router.state.location.search).toBe('?status=diumumkan')
   })
 })
 
